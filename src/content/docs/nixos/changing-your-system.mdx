@@ -24,7 +24,7 @@ This page follows one change through that loop:
   This page assumes the setup the installer creates: a
   `/etc/nixos/configuration.nix` and no `/etc/nixos/flake.nix`. If
   `flake.nix` exists, `nixos-rebuild` uses it instead, and the check command
-  below differs.
+  below differs: see [Your system as a flake](/nixos/system-as-a-flake/).
 </Aside>
 
 ## 1. Edit
@@ -172,3 +172,8 @@ undo                   sudo nixos-rebuild switch --rollback
 undo when unbootable   pick an older generation in the boot menu
 clean up               sudo nix-collect-garbage -d    (no rollback to deleted ones)
 ```
+
+## Next in this track
+
+[Your system as a flake](/nixos/system-as-a-flake/): the same loop, with
+Nixpkgs pinned in `/etc/nixos/flake.lock` instead of taken from the channel.

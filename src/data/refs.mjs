@@ -28,6 +28,9 @@ export const refs = {
 	'nixos-manual-changing-config': `${nixosManual}#sec-changing-config`,
 	'nixos-manual-rollback': `${nixosManual}#sec-rollback`,
 	'nixos-manual-gc': `${nixosManual}#sec-nix-gc`,
+	'nixos-manual-upgrading': `${nixosManual}#sec-upgrading`,
+	'nixos-manual-installing': `${nixosManual}#sec-installation-manual-installing`,
+	'nixos-rebuild-manpage': 'https://github.com/NixOS/nixpkgs/blob/master/pkgs/by-name/ni/nixos-rebuild-ng/nixos-rebuild.8.scd',
 	'nixos-rebuild-source': 'https://github.com/NixOS/nixpkgs/tree/master/pkgs/by-name/ni/nixos-rebuild-ng/src/nixos_rebuild',
 	'nixos-wsl': 'https://github.com/nix-community/NixOS-WSL',
 

@@ -1,0 +1,27 @@
+$ ls
+configuration.nix
+flake.lock
+flake.nix
+hardware-configuration.nix
+[exit 0]
+
+$ nix flake show
+path:/home/you/example?lastModified=1&narHash=sha256-9/cZRl%2B3rz8%2B4b1Pq4xzn5SAFzWfwDqDYN/Zx1%2BvHg0%3D
+└───nixosConfigurations
+    └───my-laptop: NixOS configuration
+[exit 0]
+
+$ nix eval .#nixosConfigurations.my-laptop.config.networking.hostName
+"my-laptop"
+[exit 0]
+
+$ nix eval .#nixosConfigurations.my-laptop.config.programs.firefox.enable
+true
+[exit 0]
+
+$ nix eval .#nixosConfigurations.my-laptop.config.system.build.toplevel.name
+"nixos-system-my-laptop-26.11.20261111.d4f25a3"
+[exit 0]
+
+$ nix flake check
+[exit 0]
