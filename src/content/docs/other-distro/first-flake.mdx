@@ -1,0 +1,151 @@
+---
+title: Your first flake
+description: Create a minimal flake.nix, see what it provides, check it, and run it. Inputs, outputs, flake.lock, and why Nix only sees files Git tracks.
+---
+
+import { Aside, Code } from '@astrojs/starlight/components';
+import flake from '../../../../examples/first-flake/flake.nix?raw';
+import flakeConsole from '../../../../examples/first-flake/flake.console?raw';
+import gitConsole from '../../../../examples/first-flake/git.console?raw';
+
+This page assumes the foundations:
+[Start here](/start-here/), [Seeing what Nix sees](/seeing-what-nix-sees/)
+and [Reading errors and tracing](/reading-errors/).
+
+A **flake** is a folder with a `flake.nix` file in it. That file says two
+things:
+
+- **inputs**: what the flake depends on, usually Nixpkgs.
+- **outputs**: what it provides, such as packages, dev shells or a NixOS
+  system.
+
+Next to it, Nix writes `flake.lock`: the exact version of every input. Same
+`flake.nix` plus same `flake.lock` gives the same result on every machine.
+
+## 1. Create it
+
+```sh
+mkdir first-flake
+cd first-flake
+git init
+```
+
+Save this as `flake.nix`:
+
+<Code code={flake} lang="nix" title="examples/first-flake/flake.nix" />
+
+- `inputs.nixpkgs.url` points at the `nixos-unstable` branch of Nixpkgs on
+  GitHub.
+- `outputs` is a function. Nix calls it with the fetched inputs, here
+  `nixpkgs`, and it returns an attribute set.
+- `packages.x86_64-linux.default` is the package this flake provides on
+  64-bit Linux: GNU Hello, taken from Nixpkgs.
+
+Then tell Git about it:
+
+```sh
+git add flake.nix
+```
+
+Why that matters is [step 3](#3-nix-only-sees-files-git-tracks).
+
+## 2. Look at it
+
+<Code code={flakeConsole} lang="console" title="examples/first-flake/flake.console" />
+
+- `nix flake show` lists the outputs, without building anything.
+- `.#packages.x86_64-linux.default.name` is a **flake reference** (`.`, the
+  flake in this folder), then `#`, then an attribute path into its outputs.
+  `nix eval` prints that value, as in
+  [Seeing what Nix sees](/seeing-what-nix-sees/).
+- `nix flake metadata` shows where each input is locked: `nixpkgs` is pinned
+  to one commit, with a hash of its contents.
+- `nix flake check` evaluates the outputs and reports problems. No output
+  and exit code 0 means none were found.
+- This example ran outside a Git repository, so the flake shows up as
+  `path:`. In yours it is `git+file:` (step 3).
+
+### `flake.lock`
+
+On your machine, the first command also creates `flake.lock`, pinning
+`nixpkgs` to the commit `nixos-unstable` points at that moment. From then on,
+every command uses that commit, until you update it:
+
+```sh
+nix flake update
+```
+
+Nix stages a new `flake.lock` in Git for you (`git add --intent-to-add`), so
+the next command sees it. Commit it together with `flake.nix`. Details:
+[Lock files](%%nix-manual-flake-lock-files%%).
+
+## 3. Nix only sees files Git tracks
+
+When a flake is in a Git repository, Nix copies only the files Git knows
+about. A file you created but didn't `git add` doesn't exist for Nix:
+
+<Code code={gitConsole} lang="console" title="examples/first-flake/git.console" />
+
+- The error names the file and the fix. `git add -N` (`--intent-to-add`) is
+  enough: Nix reads the file as it is on disk, committed or not.
+- `warning: Git tree … is dirty` means there are uncommitted changes. Nix
+  uses them anyway; the warning goes away after a commit.
+
+<Aside type="caution">
+  This applies to every file a flake uses, not only `flake.nix`. If a new
+  file seems to be ignored, or Nix says a path does not exist, run
+  `git status` first.
+</Aside>
+
+Outside a Git repository, Nix uses every file in the folder, as in step 2.
+Details: [Flake references](%%nix-manual-flake-references%%) (path-like
+syntax).
+
+## 4. Run and build it
+
+These commands download GNU Hello from the Nixpkgs binary cache, so they
+can't run in the checked examples. They were run by hand in a fresh Git
+repository, after step 1:
+
+```console
+$ nix run
+Hello, world!
+```
+
+```console
+$ nix build
+$ ./result/bin/hello
+Hello, world!
+```
+
+Before that output, Nix also prints the "dirty" warning from step 3, and on
+the first run a `creating lock file` warning naming the pinned `nixpkgs`
+commit, plus the paths it downloads.
+
+- `nix run` with no argument means `nix run .`: it runs
+  `packages.x86_64-linux.default` from the flake in this folder.
+- `nix build` puts the package in the store and links it as `./result`.
+  Delete the link when you no longer need it; `result` should not be
+  committed.
+
+More: [`nix run`](%%nix-manual-run%%), [`nix build`](%%nix-manual-build%%),
+[installables](%%nix-manual-installables%%) (what `.#…` can be), and the
+[`flake.nix` format](%%nix-manual-flake-format%%).
+
+## Cheat sheet
+
+```plaintext
+list the outputs       nix flake show
+evaluate one value     nix eval .#ATTRIBUTE.PATH
+see the pinned inputs  nix flake metadata
+check the flake        nix flake check
+update the pins        nix flake update        (then commit flake.lock)
+run the default        nix run                 (= nix run .)
+build the default      nix build               (./result)
+"not tracked by Git"   git add FILE            (or git add -N FILE)
+```
+
+## Next in this track
+
+Coming next: **dev shells with direnv**, the tools a project needs, loaded
+when you enter its folder. Back to the [track overview](/other-distro/).

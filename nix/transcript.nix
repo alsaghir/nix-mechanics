@@ -28,6 +28,7 @@ pkgs.writeShellApplication {
     pkgs.bash
     pkgs.gnused
     pkgs.coreutils
+    pkgs.git
   ];
   text = builtins.readFile ./transcript.sh;
   runtimeEnv = {

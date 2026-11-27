@@ -1,0 +1,21 @@
+$ git init --quiet
+[exit 0]
+
+$ nix flake show
+error: Path 'flake.nix' in the repository "/home/you/example" is not tracked by Git.
+
+       To make it visible to Nix, run:
+
+       git -C "/home/you/example" add -N "flake.nix"
+[exit 1]
+
+$ git add flake.nix flake.lock
+[exit 0]
+
+$ nix flake show
+warning: Git tree '/home/you/example' is dirty
+git+file:///home/you/example
+└───packages
+    └───x86_64-linux
+        └───default: package 'hello-2.12.3'
+[exit 0]

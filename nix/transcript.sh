@@ -10,8 +10,9 @@
 #   FILE.console  `$ COMMAND` lines, each followed by its output (stdout and
 #                 stderr) and `[exit CODE]`. Each command runs in bash.
 #
-# Both ignore system and user nix.conf, so output is the same everywhere
-# (enabled features change what Nix prints, e.g. the debugger's :env). They
+# Both ignore system and user nix.conf and git config, so output is the same
+# everywhere (enabled features change what Nix prints, e.g. the debugger's
+# :env). They
 # enable `nix-command` and `flakes`, as readers do after "Start here", and
 # `<nixpkgs>` is the pinned nixpkgs (NIX_PATH is set by transcript.nix). Each
 # run gets a fresh, empty store of its own, so commands can add paths and
@@ -43,6 +44,8 @@ rm -f ./*.console ./*.repl
 
 export NIX_CONF_DIR="$tmp" NIX_USER_CONF_FILES="$tmp/nix.conf"
 export XDG_CACHE_HOME="$tmp/cache" TZ=UTC
+# Same for git: a reader's git config (default branch, hints) must not leak in.
+export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1
 export NIX_CONFIG=$'extra-experimental-features = nix-command flakes\nstore = local?root='"$tmp/root"
 
 if [ -f flake.nix ]; then

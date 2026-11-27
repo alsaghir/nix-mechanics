@@ -27,7 +27,10 @@ export default defineConfig({
 				},
 				{
 					label: 'Nix on another distro / WSL',
-					items: [{ label: 'Overview', slug: 'other-distro' }],
+					items: [
+						{ label: 'Overview', slug: 'other-distro' },
+						{ label: 'Your first flake', slug: 'other-distro/first-flake' },
+					],
 				},
 				{
 					label: 'NixOS',
