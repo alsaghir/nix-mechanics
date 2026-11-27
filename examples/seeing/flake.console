@@ -1,0 +1,19 @@
+$ nix eval .#user
+{ address = { city = "London"; }; languages = [ "nix" "rust" ]; name = "Ada"; }
+[exit 0]
+
+$ nix eval .#user.address.city
+"London"
+[exit 0]
+
+$ nix eval --raw .#user.name
+Ada
+[exit 0]
+
+$ nix eval --json .#user
+{"address":{"city":"London"},"languages":["nix","rust"],"name":"Ada"}
+[exit 0]
+
+$ nix flake check
+warning: unknown flake output 'user'
+[exit 0]

@@ -5,51 +5,67 @@ description: The commands that evaluate Nix code, so you can check any value you
 
 import { Aside, Code } from '@astrojs/starlight/components';
 import user from '../../../examples/seeing/user.nix?raw';
-import transcript from '../../../examples/seeing/user.repl?raw';
+import flake from '../../../examples/seeing/flake.nix?raw';
+import flakeConsole from '../../../examples/seeing/flake.console?raw';
 import evalConsole from '../../../examples/seeing/eval.console?raw';
-import instantiateConsole from '../../../examples/seeing/instantiate.console?raw';
+import transcript from '../../../examples/seeing/user.repl?raw';
 
 Nix code is a description of a **value**. Evaluating it computes that value.
 Whenever you are unsure what some Nix code means, don't guess: evaluate it and
-look. This page shows the three commands that do that.
+look. This page shows the two commands that do that.
 
-| Command | Use it to | Needs `nix-command` |
-| --- | --- | --- |
-| `nix repl` | Explore interactively, step by step | No |
-| `nix eval` | Get one answer from a file or expression | Yes |
-| `nix-instantiate --eval` | The same, with the older command | No |
+| Command | Use it to |
+| --- | --- |
+| `nix eval` | Get one answer from a flake, a file or an expression |
+| `nix repl` | Explore interactively, step by step |
 
 <Aside>
-  `nix eval` fails with `experimental Nix feature 'nix-command' is disabled`
-  until you [enable the modern commands](/start-here/#enable-the-modern-commands).
-  `nix repl` and `nix-instantiate` work either way.
+  `nix eval` and flakes need the modern commands. If Nix says
+  `experimental Nix feature 'nix-command' is disabled` (or `'flakes'`),
+  [enable them](/start-here/#enable-the-modern-commands) first.
 </Aside>
 
-All examples on this page use this file. Save it as `user.nix` and run the
-commands from the same folder.
+## The example
+
+Your own setup will be a flake, so the examples look at a value through one.
+In a new folder, save this as `user.nix`:
 
 <Code code={user} lang="nix" title="examples/seeing/user.nix" />
 
+and this as `flake.nix` next to it:
+
+<Code code={flake} lang="nix" title="examples/seeing/flake.nix" />
+
+A flake's `outputs` function returns an attribute set, and each attribute is
+an **output**. This flake has one output, `user`, whose value is the content
+of `user.nix`. Run the commands below from that folder.
+
 ## `nix eval`: one answer
 
-<Code code={evalConsole} lang="console" title="examples/seeing/eval.console" />
+<Code code={flakeConsole} lang="console" title="examples/seeing/flake.console" />
 
-- `--file user.nix` alone prints the whole value.
-- An attribute path after it selects part of the value: `address.city` means
-  "the `city` attribute of `address`".
+- `.#user` means "the `user` output of the flake in this folder (`.`)".
+- An attribute path after it selects part of the value: `user.address.city`
+  means "the `city` attribute of `address` in `user`".
 - `--raw` prints a string without quotes.
 - `--json` prints JSON, handy with tools like `jq`.
-- `--expr` evaluates the expression you type instead of a file.
+- `nix flake check` warns about `user` because it only knows standard output
+  names, such as `packages`. Evaluating it still works.
 
 `[exit 0]` is the command's exit code (0 means success). Nix doesn't print it;
 it's shown here because the examples are checked against it. In a shell, see
 it with `echo $?` right after the command.
 
+For a quick look you don't need a flake. `--file` evaluates a file, and
+`--expr` evaluates the expression you type:
+
+<Code code={evalConsole} lang="console" title="examples/seeing/eval.console" />
+
 Full reference: [`nix eval`](%%nix-manual-eval%%).
 
 ## `nix repl`: explore step by step
 
-`nix repl` keeps state between lines, so you can load a file, look inside it,
+`nix repl` keeps state between lines, so you can load a flake, look inside it,
 define helpers and try them. This transcript is replayed in a real `nix repl`
 by the [example check](/about/verified-examples/), so every output below is
 exactly what Nix prints:
@@ -58,27 +74,24 @@ exactly what Nix prints:
 
 What it shows:
 
-- `user = import ./user.nix` stores the file's value in a variable.
+- `:lf .` (load flake) adds the flake's outputs as variables, here `user`.
+  It also adds `inputs`, `outputs` and details about the flake's source.
 - `user` prints `{ ... }` and `[ ... ]` for nested values: Nix is **lazy** and
   only computes what is needed. That isn't an error, the values just haven't
   been looked at yet.
 - `:p` (print) evaluates everything and prints it in full.
 - `:t` tells you the type of a value.
-- `:l ./user.nix` (load) adds every attribute of the file as a variable, so
-  `name` works directly.
 - A function prints as `«lambda ...»`. Call it to see what it returns.
 - `:doc` shows documentation for a built-in function.
 - An error doesn't end the session, so fix the input and try again.
-
-Starting `nix repl --file user.nix` is the same as running `:l ./user.nix`
-first.
 
 ### REPL commands
 
 ```plaintext
 :?              list all commands
+:lf <ref>       load a flake and add its outputs as variables
 :l <path>       load a file and add its attributes as variables
-:r              reload the files loaded with :l (after editing them)
+:r              reload the flakes and files loaded so far (after editing them)
 :p <expr>       evaluate and print everything, not just the top level
 :t <expr>       show the type of a value
 :doc <expr>     show documentation of a built-in function
@@ -87,16 +100,12 @@ first.
 
 Full reference: [`nix repl`](%%nix-manual-repl%%).
 
-## `nix-instantiate --eval`: the older command
+## Older guides: `nix-instantiate --eval`
 
-`nix-instantiate --eval` evaluates without the `nix-command` feature. It
-prints laziness differently: values that haven't been computed show as
-`<CODE>`. Add `--strict` to evaluate everything, like `:p` in the REPL. `-A`
-selects an attribute:
-
-<Code code={instantiateConsole} lang="console" title="examples/seeing/instantiate.console" />
-
-Full reference: [`nix-instantiate`](%%nix-manual-instantiate%%).
+Older guides use `nix-instantiate --eval user.nix`, the classic command for
+`nix eval --file user.nix`. It can't read flakes, and it prints values it
+hasn't computed as `<CODE>`; add `--strict` to compute everything. Full
+reference: [`nix-instantiate`](%%nix-manual-instantiate%%).
 
 ## Learn more
 

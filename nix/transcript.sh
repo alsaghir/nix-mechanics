@@ -18,11 +18,12 @@
 # run gets a fresh, empty store of its own, so commands can add paths and
 # create profiles, but can't build or download anything.
 #
-# Flakes: if the folder has a flake.nix, its flake.lock is written from this
-# project's lock (FLAKE_LOCK, set by transcript.nix) and the pinned nixpkgs
-# source is added to the store, so `github:NixOS/nixpkgs/nixos-unstable`
-# resolves without network. The input must be named `nixpkgs` and use exactly
-# that URL, otherwise Nix tries to re-lock and fails offline.
+# Flakes: if the folder's flake.nix uses `github:NixOS/nixpkgs/nixos-unstable`,
+# its flake.lock is written from this project's lock (FLAKE_LOCK, set by
+# transcript.nix) and the pinned nixpkgs source is added to the store, so that
+# URL resolves without network. The input must be named `nixpkgs` and use
+# exactly that URL, otherwise Nix tries to re-lock and fails offline. A flake
+# without inputs gets no lock file, as for a reader.
 #
 # Commands run in a temporary copy of the transcript's folder, so they can
 # create files. Its path differs on every run, so it is printed as
@@ -48,7 +49,7 @@ export XDG_CACHE_HOME="$tmp/cache" TZ=UTC
 export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1
 export NIX_CONFIG=$'extra-experimental-features = nix-command flakes\nstore = local?root='"$tmp/root"
 
-if [ -f flake.nix ]; then
+if [ -f flake.nix ] && grep -qF 'github:NixOS/nixpkgs/nixos-unstable' flake.nix; then
   cp "$FLAKE_LOCK" flake.lock && chmod u+w flake.lock
   nix store add --name source "$NIXPKGS_SOURCE" > /dev/null
 fi
