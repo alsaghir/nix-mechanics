@@ -59,7 +59,10 @@ fi
 find . -exec touch -h -d @1 {} +
 
 strip_colors() { sed 's/\x1b\[[0-9;]*m//g'; }
-show_placeholder() { sed "s|${work//./\\.}|$placeholder|g"; }
+# The store lives under $tmp/root; readers see its paths as /nix/store.
+show_placeholder() {
+  sed -e "s|${tmp//./\\.}/root/nix/store|/nix/store|g" -e "s|${work//./\\.}|$placeholder|g"
+}
 
 # The build sandbox has no network, so `nix` warns about it (src/nix/main.cc).
 # Only `--offline` silences it, which readers don't type, so drop that line.

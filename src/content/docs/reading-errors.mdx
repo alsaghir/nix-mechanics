@@ -9,6 +9,8 @@ import greetAllError from '../../../examples/errors/greet-all.expected-error?raw
 import greetAllTrace from '../../../examples/errors/greet-all.expected-trace?raw';
 import lazyErrors from '../../../examples/errors/lazy-errors.repl?raw';
 import exitCodes from '../../../examples/errors/exit-codes.console?raw';
+import flake from '../../../examples/errors/flake.nix?raw';
+import flakeError from '../../../examples/errors/flake.console?raw';
 import trace from '../../../examples/errors/trace.repl?raw';
 import ownErrors from '../../../examples/errors/own-errors.repl?raw';
 import debuggerSession from '../../../examples/errors/debugger.repl?raw';
@@ -58,6 +60,25 @@ In `nix repl`, use `:te` to switch full traces on or off.
 
 Full reference: [`show-trace`](%%nix-manual-show-trace%%).
 
+## Errors in a flake
+
+Your own code will usually be in a flake. Put this `flake.nix` next to
+`greet-all.nix`; its `greetings` output is the failing value:
+
+<Code code={flake} lang="nix" title="examples/errors/flake.nix" />
+
+<Code code={flakeError} lang="console" title="examples/errors/flake.console" />
+
+The error reads the same way, with two differences:
+
+- The paths are in `/nix/store/…-source/`, not your folder. Nix evaluates a
+  flake from a copy of it in the store. The file name and the
+  `<line>:<column>` are the same as in your folder, so fix the error there; the
+  store copy is read-only.
+- The first `…` step is the line in `flake.nix` that leads to the file.
+
+The hash in the path depends on the folder's content, so yours differs.
+
 ## Errors that don't stop evaluation
 
 Nix is lazy: a value that fails is only a problem when something uses it.
@@ -74,9 +95,8 @@ Here one list element throws an error, yet most things still work:
 <Aside type="caution">
   `nix eval` prints values the same way: an error inside the result shows as
   `«error: ...»` and the command still **succeeds** (exit code 0). Don't
-  rely on "no error message" to mean "no error". `nix eval --json` and
-  `nix-instantiate --eval --strict` fail instead, because they must evaluate
-  everything.
+  rely on "no error message" to mean "no error". `nix eval --json` fails
+  instead, because it must evaluate everything.
 </Aside>
 
 <Code code={exitCodes} lang="console" title="examples/errors/exit-codes.console" />
@@ -127,7 +147,9 @@ that place**, so you can look at the variables the failing code saw:
 - `builtins.break value` stops there even without an error, like a
   breakpoint, and `:c` continues with `value`.
 
-The same works for files: `nix eval --debugger --file greet-all.nix`.
+The same works for flakes and files: `nix eval --debugger .#greetings` (with
+the flake from [Errors in a flake](#errors-in-a-flake)) or
+`nix eval --debugger --file greet-all.nix`.
 
 ### Debugger commands
 
@@ -149,7 +171,7 @@ Full reference: [`builtins.break`](%%nix-manual-builtin-break%%), and
 ```plaintext
 read an error       bottom error: line = what, at ... = where, … lines = how
 full trace          --show-trace  (nix repl: :te)
-force everything    builtins.deepSeq value result  (or --json / --strict)
+force everything    builtins.deepSeq value result  (or nix eval --json)
 print a value       builtins.trace value result
 fail with a message throw "..."   /   assert cond || throw "...";
 stop and look       --debugger, then :env, :bt, :c

@@ -1,0 +1,25 @@
+$ nix eval .#greetings
+error:
+       … while calling the 'import' builtin
+         at /nix/store/yrynx6k8pkmg79s71h9kmhrvy0wya5f9-source/flake.nix:7:19:
+            6|     {
+            7|       greetings = import ./greet-all.nix;
+             |                   ^
+            8|     };
+
+       … while evaluating the file '/nix/store/yrynx6k8pkmg79s71h9kmhrvy0wya5f9-source/greet-all.nix':
+
+       … while calling the 'concatStringsSep' builtin
+         at /nix/store/yrynx6k8pkmg79s71h9kmhrvy0wya5f9-source/greet-all.nix:8:21:
+            7|   greet = user: "Hello, ${user.name}!";
+            8|   greetAll = names: builtins.concatStringsSep "\n" (map (name: greet users.${name}) names);
+             |                     ^
+            9| in
+
+       error: attribute 'bob' missing
+       at /nix/store/yrynx6k8pkmg79s71h9kmhrvy0wya5f9-source/greet-all.nix:8:70:
+            7|   greet = user: "Hello, ${user.name}!";
+            8|   greetAll = names: builtins.concatStringsSep "\n" (map (name: greet users.${name}) names);
+             |                                                                      ^
+            9| in
+[exit 1]
