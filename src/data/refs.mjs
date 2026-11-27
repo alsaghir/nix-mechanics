@@ -55,6 +55,8 @@ export const refs = {
 	'nix-manual-installables': `${nixManual}command-ref/new-cli/nix.html#installables`,
 	'nix-manual-run': `${nixManual}command-ref/new-cli/nix3-run.html`,
 	'nix-manual-build': `${nixManual}command-ref/new-cli/nix3-build.html`,
+	'nix-manual-develop': `${nixManual}command-ref/new-cli/nix3-develop.html`,
+	'nix-manual-profile-add': `${nixManual}command-ref/new-cli/nix3-profile-add.html`,
 	'nix-manual-profiles': `${nixManual}package-management/profiles.html`,
 	'nix-manual-gc': `${nixManual}package-management/garbage-collection.html`,
 	'nix-manual-collect-garbage': `${nixManual}command-ref/nix-collect-garbage.html`,
@@ -62,4 +64,12 @@ export const refs = {
 	'nix-install-macos-min': '14',
 	'nix-install-cmd-linux': `curl --proto '=https' --tlsv1.2 -L ${nixInstallScript} | sh -s -- --daemon`,
 	'nix-install-cmd-macos': `curl --proto '=https' --tlsv1.2 -L ${nixInstallScript} | sh`,
+
+	// Nixpkgs
+	'nixpkgs-manual-mkshell': 'https://nixos.org/manual/nixpkgs/stable/#sec-pkgs-mkShell',
+
+	// Tools
+	'direnv': 'https://direnv.net/',
+	'direnv-hook': 'https://direnv.net/docs/hook.html',
+	'nix-direnv': 'https://github.com/nix-community/nix-direnv',
 };

@@ -30,6 +30,7 @@ export default defineConfig({
 					items: [
 						{ label: 'Overview', slug: 'other-distro' },
 						{ label: 'Your first flake', slug: 'other-distro/first-flake' },
+						{ label: 'Dev shells with direnv', slug: 'other-distro/dev-shells' },
 					],
 				},
 				{
