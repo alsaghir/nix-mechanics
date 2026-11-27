@@ -1,0 +1,28 @@
+$ nix eval .#nixosConfigurations.my-laptop.config.programs.firefox.enable
+true
+[exit 0]
+
+$ sed -i 's/firefox.enable/firefox.enabled/' configuration.nix
+[exit 0]
+
+$ nix eval .#nixosConfigurations.my-laptop.config.programs.firefox.enable
+error:
+       … while calling the 'seq' builtin
+         at «github:NixOS/nixpkgs/d4f25a3e562008648d45bcf2d70bcc7422cad84e?narHash=sha256-x9sADJvoVG0L6RejZB%2B/BB4YiGZFBZrfTlhF4uBq1tQ%3D»/lib/modules.nix:403:18:
+          402|         options = checked options;
+          403|         config = checked (removeAttrs config [ "_module" ]);
+             |                  ^
+          404|         _module = checked (config._module);
+
+       … while calling the 'throw' builtin
+         at «github:NixOS/nixpkgs/d4f25a3e562008648d45bcf2d70bcc7422cad84e?narHash=sha256-x9sADJvoVG0L6RejZB%2B/BB4YiGZFBZrfTlhF4uBq1tQ%3D»/lib/modules.nix:375:13:
+          374|           else
+          375|             throw baseMsg
+             |             ^
+          376|         else
+
+       error: The option `programs.firefox.enabled' does not exist. Definition values:
+       - In `/nix/store/gyaysclm478spdqqy4223rhx2x138yrw-source/configuration.nix': true
+
+       Did you mean `programs.firefox.enable', `programs.firefox.package' or `programs.firefox.policies'?
+[exit 1]

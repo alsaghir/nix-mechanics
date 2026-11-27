@@ -1,16 +1,19 @@
 ---
 title: Changing your system, and undoing it
-description: What nixos-rebuild does with configuration.nix, how to check a change before applying it, and how generations make every change reversible.
+description: What nixos-rebuild does with your flake, how to check a change before applying it, and how generations make every change reversible.
 ---
 
 import { Aside, Code } from '@astrojs/starlight/components';
-import configuration from '../../../../examples/first-change/configuration.nix?raw';
-import checkConsole from '../../../../examples/first-change/check.console?raw';
+import configuration from '../../../../examples/system-flake/configuration.nix?raw';
+import changeConsole from '../../../../examples/system-flake/change.console?raw';
 import generations from '../../../../examples/generations/generations.console?raw';
 
-On NixOS you don't change the system by hand. You edit
-`/etc/nixos/configuration.nix` and run `nixos-rebuild`. Every applied change
-keeps the previous system around, so you can always go back.
+This page assumes [Your system as a flake](/nixos/system-as-a-flake/):
+`/etc/nixos` holds `flake.nix` next to `configuration.nix`.
+
+On NixOS you don't change the system by hand. You edit the files in
+`/etc/nixos` and run `nixos-rebuild`. Every applied change keeps the previous
+system around, so you can always go back.
 
 This page follows one change through that loop:
 
@@ -20,41 +23,32 @@ This page follows one change through that loop:
 4. **Undo** if needed: `sudo nixos-rebuild switch --rollback`, or pick an
    older system in the boot menu.
 
-<Aside>
-  This page assumes the setup the installer creates: a
-  `/etc/nixos/configuration.nix` and no `/etc/nixos/flake.nix`. If
-  `flake.nix` exists, `nixos-rebuild` uses it instead, and the check command
-  below differs: see [Your system as a flake](/nixos/system-as-a-flake/).
-</Aside>
-
 ## 1. Edit
 
 The file the installer generates contains commented-out suggestions, such as
-`# programs.firefox.enable = true;`. Removing the `#` is a change. This example
-keeps only the lines that matter:
+`# programs.firefox.enable = true;`. Removing the `#` is a change. The
+example configuration from the previous page has it:
 
-<Code code={configuration} lang="nix" title="examples/first-change/configuration.nix" />
+<Code code={configuration} lang="nix" title="examples/system-flake/configuration.nix" />
 
 ## 2. Check before you apply
 
 Ask Nix for the value the option will have. This doesn't build or change
 anything:
 
-<Code code={checkConsole} lang="console" title="examples/first-change/check.console" />
+<Code code={changeConsole} lang="console" title="examples/system-flake/change.console" />
 
-- `<nixpkgs/nixos>` is the same entry point `nixos-rebuild` evaluates.
 - `config.programs.firefox.enable` is the final value of that option, after
   NixOS has combined all its modules with your file. Any option works the
-  same way.
-- `-I nixos-config=./configuration.nix` points at the example file. On your
-  machine, leave it out: `nixos-config` already means
-  `/etc/nixos/configuration.nix` (NixOS puts it in `NIX_PATH` while channels
-  are enabled, the default).
-- The second file has a typo, `enabled`. NixOS rejects options that don't
-  exist, names the file, and suggests the right name. Read it from the bottom,
-  as in [Reading errors](/reading-errors/).
-- `/home/you/example` is the folder the example ran in (see
-  [Verified examples](/about/verified-examples/)).
+  same way. On your machine:
+  `nix eval /etc/nixos#nixosConfigurations.HOSTNAME.config.OPTION`.
+- `sed` then puts a typo in the file, `enabled`, as an editing mistake
+  would. NixOS rejects options that don't exist, names the file, and
+  suggests the right name. Read it from the bottom, as in
+  [Reading errors](/reading-errors/).
+- The file is named by its copy in `/nix/store`: Nix copies a flake there
+  before it evaluates it. The part after `-source/` is the path inside your
+  flake, here `/etc/nixos/configuration.nix`.
 
 To explore interactively, `nixos-rebuild repl` opens `nix repl` on the same
 configuration: type `config.programs.firefox.enable`.
@@ -65,8 +59,7 @@ configuration: type `config.programs.firefox.enable`.
 [source code](%%nixos-rebuild-source%%) shows:
 
 1. **Build** the whole system, as one store path:
-   `nix-build '<nixpkgs/nixos>' -A system` (`system` is
-   `config.system.build.toplevel`).
+   `nix build /etc/nixos#nixosConfigurations.HOSTNAME.config.system.build.toplevel`.
 2. **Record** it as a new generation:
    `nix-env -p /nix/var/nix/profiles/system --set <that path>`.
 3. **Activate** it: `<that path>/bin/switch-to-configuration switch` starts
@@ -135,8 +128,8 @@ lists previous generations too. Details:
 [Rolling back](%%nixos-manual-rollback%%).
 
 <Aside type="caution">
-  Rolling back doesn't change `/etc/nixos/configuration.nix`. Your edit is
-  still there, and the next `switch` applies it again. Fix or remove the edit
+  Rolling back doesn't change the files in `/etc/nixos`. Your edit is still
+  there, and the next `switch` applies it again. Fix or remove the edit
   too. Rolling back also doesn't touch your files in `/home`: a generation is
   the system, not your data.
 </Aside>
@@ -161,7 +154,7 @@ boot menu can be limited with `boot.loader.systemd-boot.configurationLimit`
 ## Cheat sheet
 
 ```plaintext
-check an option        nix eval -f '<nixpkgs/nixos>' config.OPTION
+check an option        nix eval /etc/nixos#nixosConfigurations.HOST.config.OPTION
 explore the config     nixos-rebuild repl
 build only             nixos-rebuild build            (./result, no changes)
 try until reboot       sudo nixos-rebuild test
@@ -175,5 +168,4 @@ clean up               sudo nix-collect-garbage -d    (no rollback to deleted on
 
 ## Next in this track
 
-[Your system as a flake](/nixos/system-as-a-flake/): the same loop, with
-Nixpkgs pinned in `/etc/nixos/flake.lock` instead of taken from the channel.
+That's the NixOS track so far. Back to the [track overview](/nixos/).

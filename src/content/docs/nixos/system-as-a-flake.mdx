@@ -8,16 +8,18 @@ import flake from '../../../../examples/system-flake/flake.nix?raw';
 import configuration from '../../../../examples/system-flake/configuration.nix?raw';
 import systemConsole from '../../../../examples/system-flake/system.console?raw';
 
-This page assumes the foundations and
-[Changing your system, and undoing it](/nixos/changing-your-system/).
+This page assumes the foundations:
+[Start here](/start-here/), [Seeing what Nix sees](/seeing-what-nix-sees/)
+and [Reading errors and tracing](/reading-errors/).
 [Your first flake](/other-distro/first-flake/) explains flakes in general;
 this page applies them to NixOS.
 
-Without a flake, `nixos-rebuild` takes Nixpkgs from the **channel**: whatever
-version you last downloaded with `nixos-rebuild switch --upgrade`. With a
-`flake.nix` in `/etc/nixos`, Nixpkgs becomes an **input**, pinned in
-`flake.lock`. The same files then build the same system, on any machine, until
-you update the lock.
+The installer sets NixOS up without a flake: `nixos-rebuild` takes Nixpkgs
+from the **channel**, whatever version you last downloaded with
+`nixos-rebuild switch --upgrade`. With a `flake.nix` in `/etc/nixos`, Nixpkgs
+becomes an **input**, pinned in `flake.lock`. The same files then build the
+same system, on any machine, until you update the lock. The rest of this
+track assumes this setup.
 
 Your `configuration.nix` stays as it is. You add one file next to it.
 
@@ -88,10 +90,9 @@ machine:
 <Code code={systemConsole} lang="console" title="examples/system-flake/system.console" />
 
 - `nixosConfigurations.my-laptop` is the whole system. `.config` is the final
-  value of every option, as `<nixpkgs/nixos>` gave in
-  [Changing your system](/nixos/changing-your-system/#2-check-before-you-apply).
-  To check an option on your machine:
-  `nix eval /etc/nixos#nixosConfigurations.HOSTNAME.config.OPTION`.
+  value of every option; the
+  [next page](/nixos/changing-your-system/#2-check-before-you-apply) uses it
+  to check a change before applying it.
 - `config.system.build.toplevel` is what `nixos-rebuild` builds. Its name
   shows the Nixpkgs version: `26.11.20261111.d4f25a3` is the version, the
   date and the commit the input is locked to.
@@ -117,8 +118,8 @@ sudo nixos-rebuild switch
   `nixosConfigurations.<host name>` from it. There is no need for `--flake`.
 - To pick the name, or use a flake elsewhere:
   `sudo nixos-rebuild switch --flake /etc/nixos#my-laptop`.
-- Everything from [Changing your system](/nixos/changing-your-system/)
-  stays the same: `test`, `boot`, generations, rollback.
+- What `switch` does, its safer variants and how to undo it:
+  [Changing your system](/nixos/changing-your-system/).
 
 <Aside type="caution">
   The name comes from the **current** host name. If you also change
@@ -143,7 +144,8 @@ sudo nixos-rebuild switch
 `nix flake update` moves the lock to the latest commit of the branch in
 `flake.nix`. To move to a new NixOS release, change the branch, e.g.
 `nixos-%%nixos-release%%` to the next one, then run both commands. If the
-update breaks something, roll back as before. Rolling back doesn't change
+update breaks something,
+[roll back](/nixos/changing-your-system/#4-undo). Rolling back doesn't change
 `flake.lock`: the next switch uses the updated lock again. Keeping
 `/etc/nixos` in Git lets you restore the previous `flake.lock`.
 
@@ -163,4 +165,5 @@ update packages         sudo nix flake update --flake /etc/nixos, then switch
 
 ## Next in this track
 
-That's the NixOS track so far. Back to the [track overview](/nixos/).
+[Changing your system, and undoing it](/nixos/changing-your-system/): edit,
+check, apply, roll back.

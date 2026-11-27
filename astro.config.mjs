@@ -37,8 +37,8 @@ export default defineConfig({
 					label: 'NixOS',
 					items: [
 						{ label: 'Overview', slug: 'nixos' },
-						{ label: 'Changing your system, and undoing it', slug: 'nixos/changing-your-system' },
 						{ label: 'Your system as a flake', slug: 'nixos/system-as-a-flake' },
+						{ label: 'Changing your system, and undoing it', slug: 'nixos/changing-your-system' },
 					],
 				},
 				{
