@@ -3,7 +3,8 @@ title: Start here
 description: Get from nothing installed to a working Nix setup you can verify — whether you want NixOS, Nix on your current system, or already run NixOS.
 ---
 
-import { Aside, Steps, Tabs, TabItem } from '@astrojs/starlight/components';
+import { Aside, Code, Steps, Tabs, TabItem } from '@astrojs/starlight/components';
+import firstEval from '../../../examples/start-here/first-eval.console?raw';
 
 This page gets you from **nothing installed** to a setup where you can type a
 Nix expression and see what it evaluates to. Every step ends with a command
@@ -194,17 +195,13 @@ in the Nix manual for what each feature does.
 Everything in Nix starts with **evaluation**: Nix reads an expression and
 computes its value. Two ways to see that happen:
 
-**One-shot**, with a classic command (works even before the previous step):
+**One-shot**, with `nix eval`. The second command is the classic equivalent,
+which you will meet in older guides. It works even without the previous step:
 
-```sh
-nix-instantiate --eval --expr '1 + 1'
-```
+<Code code={firstEval} lang="console" title="examples/start-here/first-eval.console" />
 
-Output:
-
-```
-2
-```
+`[exit 0]` is not printed by Nix: it is the command's exit code (0 means
+success), shown because every example on this site is checked against it.
 
 **Interactive**, with the REPL (Read–Eval–Print Loop):
 
