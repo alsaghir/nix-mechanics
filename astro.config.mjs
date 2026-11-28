@@ -42,6 +42,10 @@ export default defineConfig({
 					],
 				},
 				{
+					label: 'Concepts',
+					items: [{ label: 'Derivations', slug: 'concepts/derivations' }],
+				},
+				{
 					label: 'About',
 					items: [{ autogenerate: { directory: 'about' } }],
 				},
