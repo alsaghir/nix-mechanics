@@ -1,0 +1,11 @@
+$ nix eval .#greeting
+"Hello, Ada!"
+[exit 0]
+
+$ nix eval .#
+"Hello, Ada!"
+[exit 0]
+
+$ nix flake check 2>&1 | tail -1
+       error: flake attribute 'packages.x86_64-linux.default' is not a derivation
+[exit 0]

@@ -7,6 +7,7 @@ import { Aside, Code } from '@astrojs/starlight/components';
 import configuration from '../../../../examples/system-flake/configuration.nix?raw';
 import changeConsole from '../../../../examples/system-flake/change.console?raw';
 import generations from '../../../../examples/generations/generations.console?raw';
+import modern from '../../../../examples/generations/modern.console?raw';
 
 This page assumes [Your system as a flake](/nixos/system-as-a-flake/):
 `/etc/nixos` holds `flake.nix` next to `configuration.nix`.
@@ -104,10 +105,32 @@ would build:
   `--delete-generations`, the first system is garbage (`--print-dead`), and
   garbage collection may remove it.
 
+### The same with the modern commands
+
+`nixos-rebuild` runs `nix-env`, but a profile is just these symlinks, so the
+modern commands work on the same profile. The same steps, in a new scratch
+folder:
+
+<Code code={modern} lang="console" title="examples/generations/modern.console" />
+
+| Step | `nix-env` / `nix-store` | Modern command |
+| --- | --- | --- |
+| Add a file to the store | `nix-store --add FILE` | `nix store add FILE` |
+| Add a generation | `nix-env -p P --set PATH` | `nix build --no-link --profile P PATH` |
+| Undo | `nix-env -p P --rollback` | `nix profile rollback --profile P` |
+| Go to generation N | `nix-env -p P --switch-generation N` | `nix profile rollback --profile P --to N` |
+| Delete old generations | `nix-env -p P --delete-generations N` | `nix profile wipe-history --profile P` (all but the current one) |
+| Show garbage | `nix-store --gc --print-dead` | `nix store gc --dry-run` (only counts it) |
+
+`nix profile history --profile P` lists the generations with their dates.
+More: [`nix profile rollback`](%%nix-manual-profile-rollback%%),
+[`nix profile wipe-history`](%%nix-manual-profile-wipe-history%%),
+[`nix store gc`](%%nix-manual-store-gc%%).
+
 <Aside type="caution">
   Trying this in a scratch folder is safe: it adds two small files to your
-  store. Don't run `--set` or `--delete-generations` on
-  `/nix/var/nix/profiles/system` yourself; `nixos-rebuild` and
+  store. Don't add or delete generations of `/nix/var/nix/profiles/system`
+  yourself, with either set of commands; `nixos-rebuild` and
   `nix-collect-garbage` do that and also update the boot menu.
 </Aside>
 

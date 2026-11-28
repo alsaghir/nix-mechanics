@@ -1,0 +1,44 @@
+$ nix build --no-link --profile ./system "$(nix store add ./first)"
+[exit 0]
+
+$ nix build --no-link --profile ./system "$(nix store add ./second)"
+[exit 0]
+
+$ ls -d system*
+system
+system-1-link
+system-2-link
+[exit 0]
+
+$ readlink system
+system-2-link
+[exit 0]
+
+$ nix profile rollback --profile ./system
+switching profile from version 2 to 1
+[exit 0]
+
+$ readlink system
+system-1-link
+[exit 0]
+
+$ nix profile rollback --profile ./system --to 2
+switching profile from version 1 to 2
+[exit 0]
+
+$ readlink system
+system-2-link
+[exit 0]
+
+$ nix profile wipe-history --profile ./system
+removing profile version 1
+[exit 0]
+
+$ ls -d system*
+system
+system-2-link
+[exit 0]
+
+$ nix store gc --dry-run
+1 store paths would be deleted
+[exit 0]

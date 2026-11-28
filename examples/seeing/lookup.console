@@ -1,0 +1,15 @@
+$ nix eval --impure --raw --expr builtins.currentSystem
+x86_64-linux
+[exit 0]
+
+$ nix eval .#
+error: flake 'path:/home/you/example' does not provide attribute 'packages.x86_64-linux.default' or 'defaultPackage.x86_64-linux'
+[exit 1]
+
+$ nix eval .#nothing
+error: flake 'path:/home/you/example' does not provide attribute 'packages.x86_64-linux.nothing', 'legacyPackages.x86_64-linux.nothing' or 'nothing'
+[exit 1]
+
+$ nix eval .#.user.name
+"Ada"
+[exit 0]

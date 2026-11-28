@@ -123,7 +123,10 @@ the first run a `creating lock file` warning naming the pinned `nixpkgs`
 commit, plus the paths it downloads.
 
 - `nix run` with no argument means `nix run .`: it runs
-  `packages.x86_64-linux.default` from the flake in this folder.
+  `packages.x86_64-linux.default` from the flake in this folder (an
+  `apps.x86_64-linux.default` would come first). Of the package, it starts
+  `bin/hello`: the program named by `meta.mainProgram`, else by `pname`. All
+  defaults: [What `.#` looks up](/seeing-what-nix-sees/#what--looks-up).
 - `nix build` puts the package in the store and links it as `./result`.
   Delete the link when you no longer need it; `result` should not be
   committed.

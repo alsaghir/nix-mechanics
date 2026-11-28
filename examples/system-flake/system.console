@@ -11,6 +11,10 @@ path:/home/you/example?lastModified=1&narHash=sha256-9/cZRl%2B3rz8%2B4b1Pq4xzn5S
     └───my-laptop: NixOS configuration
 [exit 0]
 
+$ nix eval .#nixosConfigurations.my-laptop --apply builtins.attrNames
+[ "_module" "_type" "class" "config" "extendModules" "graph" "lib" "options" "pkgs" "type" ]
+[exit 0]
+
 $ nix eval .#nixosConfigurations.my-laptop.config.networking.hostName
 "my-laptop"
 [exit 0]

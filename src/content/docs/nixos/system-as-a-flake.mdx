@@ -89,8 +89,14 @@ machine:
 
 <Code code={systemConsole} lang="console" title="examples/system-flake/system.console" />
 
-- `nixosConfigurations.my-laptop` is the whole system. `.config` is the final
-  value of every option; the
+- `nixosConfigurations.my-laptop` is what `nixosSystem` returns: an attribute
+  set, listed by `--apply builtins.attrNames`. `nixosSystem` merges all the
+  modules in `modules` (your `configuration.nix`, what it imports, and the
+  NixOS modules) into one value, its `config` attribute. That is why the path
+  has `.config` in it: `.#nixosConfigurations.my-laptop.networking.hostName`
+  doesn't exist. `options` holds the option declarations and `pkgs` the
+  package set the system uses.
+- `.config` is the final value of every option; the
   [next page](/nixos/changing-your-system/#2-check-before-you-apply) uses it
   to check a change before applying it.
 - `config.system.build.toplevel` is what `nixos-rebuild` builds. Its name

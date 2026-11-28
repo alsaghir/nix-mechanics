@@ -104,7 +104,8 @@ bash: hello: command not found
 - direnv runs an `.envrc` only after `direnv allow`, and asks again whenever
   the file changes. Read an `.envrc` before you allow it: it can run any
   command.
-- `use flake` loads the flake's default dev shell. It reloads when
+- `use flake` loads the flake's default dev shell, `devShells.SYSTEM.default`,
+  like `nix develop` with no name. It reloads when
   `flake.nix` or `flake.lock` changes.
 - direnv keeps the dev shell in `.direnv/`, so garbage collection doesn't
   delete it. Add `.direnv/` to `.gitignore`; commit `.envrc`.

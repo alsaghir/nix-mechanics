@@ -8,6 +8,9 @@ import user from '../../../examples/seeing/user.nix?raw';
 import flake from '../../../examples/seeing/flake.nix?raw';
 import flakeConsole from '../../../examples/seeing/flake.console?raw';
 import evalConsole from '../../../examples/seeing/eval.console?raw';
+import lookupConsole from '../../../examples/seeing/lookup.console?raw';
+import selfFlake from '../../../examples/self/flake.nix?raw';
+import selfConsole from '../../../examples/self/flake.console?raw';
 import transcript from '../../../examples/seeing/user.repl?raw';
 
 Nix code is a description of a **value**. Evaluating it computes that value.
@@ -45,6 +48,7 @@ of `user.nix`. Run the commands below from that folder.
 <Code code={flakeConsole} lang="console" title="examples/seeing/flake.console" />
 
 - `.#user` means "the `user` output of the flake in this folder (`.`)".
+  [What `.#` looks up](#what--looks-up) shows the exact rule.
 - An attribute path after it selects part of the value: `user.address.city`
   means "the `city` attribute of `address` in `user`".
 - `--raw` prints a string without quotes.
@@ -62,6 +66,60 @@ For a quick look you don't need a flake. `--file` evaluates a file, and
 <Code code={evalConsole} lang="console" title="examples/seeing/eval.console" />
 
 Full reference: [`nix eval`](%%nix-manual-eval%%).
+
+## What `.#` looks up
+
+`.#user` worked above, but Nix doesn't read it as "the `user` output" right
+away. It tries a short list of places and uses the first one that exists:
+
+<Code code={lookupConsole} lang="console" title="examples/seeing/lookup.console" />
+
+- The first command prints your **system**, which flakes use to pick
+  outputs for your machine: `x86_64-linux` is 64-bit Intel or AMD Linux.
+  Below, `SYSTEM` stands for it.
+- `.#NAME` tries `packages.SYSTEM.NAME`, then `legacyPackages.SYSTEM.NAME`,
+  then `NAME`. The error lists the places it tried. `.#user` worked because
+  the third place exists.
+- `.#.NAME` (with a dot) skips that list and means exactly `NAME`.
+- `.#` (or `.`, or nothing) gives no name. Then each command uses its own
+  default output, here `packages.SYSTEM.default`. This flake has none, so it
+  fails.
+
+The defaults, and what a name means, for the commands in this guide:
+
+| Command | With no name | With `#NAME` |
+| --- | --- | --- |
+| `nix eval`, `nix build` | `packages.SYSTEM.default` | `packages.SYSTEM.NAME`, `legacyPackages.SYSTEM.NAME`, `NAME` |
+| `nix run` | `apps.SYSTEM.default`, `packages.SYSTEM.default` | `apps.SYSTEM.NAME`, `packages.SYSTEM.NAME`, `legacyPackages.SYSTEM.NAME` |
+| `nix develop` | `devShells.SYSTEM.default`, `packages.SYSTEM.default` | `devShells.SYSTEM.NAME`, `packages.SYSTEM.NAME`, `legacyPackages.SYSTEM.NAME` |
+| `nixos-rebuild` | `nixosConfigurations.HOST` | `nixosConfigurations.NAME` |
+| `home-manager` | `homeConfigurations."USER@HOST"`, `homeConfigurations.USER` | `homeConfigurations.NAME` |
+
+`HOST` is the machine's host name and `USER` your user name. A package can
+contain many programs; `nix run` starts `bin/` + its `meta.mainProgram`, or
+else its `pname`, or else its `name` without the version. Details:
+[installables](%%nix-manual-installables%%), [`nix run`](%%nix-manual-run%%),
+[`nix develop`](%%nix-manual-develop%%).
+
+## `self`: the flake itself
+
+`outputs` is a function, and its argument holds the flake's inputs. One input
+is always there: `self`, this flake's own outputs and source. Through it, one
+output can use another. In a new folder:
+
+<Code code={selfFlake} lang="nix" title="examples/self/flake.nix" />
+
+<Code code={selfConsole} lang="console" title="examples/self/flake.console" />
+
+- `self.name` is the `name` output, so `greeting` is `"Hello, Ada!"`.
+- `packages.x86_64-linux.default = self.greeting` gives the flake a default,
+  so `nix eval .#` now has something to evaluate.
+- `nix eval` accepts any value there, but `packages` is meant for packages
+  (built things, see [Derivations](/concepts/derivations/)), and
+  `nix flake check` says so. (The `[exit 0]` is from `tail`; `nix flake
+  check` alone exits 1.)
+
+More: [`self` and other inputs](%%nix-manual-flake-format%%).
 
 ## `nix repl`: explore step by step
 
