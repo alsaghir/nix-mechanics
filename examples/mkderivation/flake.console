@@ -1,0 +1,19 @@
+$ nix eval .#default.name
+"greet-1.0"
+[exit 0]
+
+$ nix eval .#default.outPath
+"/nix/store/rlc32bc85p84ncbkazf9xqfs5sfc6pwr-greet-1.0"
+[exit 0]
+
+$ nix eval .#default.drvAttrs --apply builtins.attrNames
+[ "NIX_MAIN_PROGRAM" "__ignoreNulls" "__structuredAttrs" "args" "buildInputs" "buildPhase" "builder" "cmakeFlags" "configureFlags" "depsBuildBuild" "depsBuildBuildPropagated" "depsBuildTarget" "depsBuildTargetPropagated" "depsHostHost" "depsHostHostPropagated" "depsTargetTarget" "depsTargetTargetPropagated" "doCheck" "doInstallCheck" "installPhase" "mesonFlags" "name" "nativeBuildInputs" "outputs" "patches" "pname" "propagatedBuildInputs" "propagatedNativeBuildInputs" "src" "stdenv" "strictDeps" "system" "userHook" "version" ]
+[exit 0]
+
+$ nix eval .#default.drvAttrs.builder
+"/nix/store/hasnvc0j36gg6qrdsfcx7yivx3c2bpqr-bash-5.3p20/bin/bash"
+[exit 0]
+
+$ nix eval .#default.drvAttrs.args
+[ "-e" /nix/store/yxkqzvl5bf7knrh55lbl5xjxksq6ydmp-source/pkgs/stdenv/generic/source-stdenv.sh /nix/store/yxkqzvl5bf7knrh55lbl5xjxksq6ydmp-source/pkgs/stdenv/generic/default-builder.sh ]
+[exit 0]

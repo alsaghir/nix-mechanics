@@ -58,6 +58,7 @@ export const refs = {
 	'nix-manual-derivations': `${nixManual}language/derivations.html`,
 	'nix-manual-store-derivation': `${nixManual}store/derivation/index.html`,
 	'nix-manual-derivation-show': `${nixManual}command-ref/new-cli/nix3-derivation-show.html`,
+	'nix-manual-log': `${nixManual}command-ref/new-cli/nix3-log.html`,
 	'nix-manual-develop': `${nixManual}command-ref/new-cli/nix3-develop.html`,
 	'nix-manual-profile-add': `${nixManual}command-ref/new-cli/nix3-profile-add.html`,
 	'nix-manual-profiles': `${nixManual}package-management/profiles.html`,
@@ -73,6 +74,8 @@ export const refs = {
 
 	// Nixpkgs
 	'nixpkgs-manual-mkshell': 'https://nixos.org/manual/nixpkgs/stable/#sec-pkgs-mkShell',
+	'nixpkgs-manual-stdenv': 'https://nixos.org/manual/nixpkgs/stable/#chap-stdenv',
+	'nixpkgs-manual-stdenv-phases': 'https://nixos.org/manual/nixpkgs/stable/#sec-stdenv-phases',
 
 	// Tools
 	'direnv': 'https://direnv.net/',

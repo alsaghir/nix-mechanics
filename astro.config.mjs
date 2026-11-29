@@ -46,6 +46,7 @@ export default defineConfig({
 					items: [
 						{ label: 'Flake inputs', slug: 'concepts/flake-inputs' },
 						{ label: 'Derivations', slug: 'concepts/derivations' },
+						{ label: 'Packages with mkDerivation', slug: 'concepts/mkderivation' },
 					],
 				},
 				{

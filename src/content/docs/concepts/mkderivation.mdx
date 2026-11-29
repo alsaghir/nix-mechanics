@@ -1,0 +1,125 @@
+---
+title: Packages with mkDerivation
+description: How Nixpkgs builds a package with stdenv.mkDerivation, what its phases do, and how to see them in the build log.
+---
+
+import { Aside, Code } from '@astrojs/starlight/components';
+import flake from '../../../../examples/mkderivation/flake.nix?raw';
+import greet from '../../../../examples/mkderivation/src/greet.c?raw';
+import flakeConsole from '../../../../examples/mkderivation/flake.console?raw';
+
+A raw [derivation](/concepts/derivations/) runs one program in an empty
+environment: no compiler, no `PATH`, nothing you didn't pass in. Packages in
+Nixpkgs use `stdenv.mkDerivation` instead. `stdenv` (the standard
+environment) brings a C compiler, `make`, coreutils and a build script that
+runs the usual steps for you, in a fixed order called **phases**.
+
+## The example
+
+A C program, built and installed by hand-written phases. In a new folder,
+save this as `src/greet.c`:
+
+<Code code={greet} lang="c" title="examples/mkderivation/src/greet.c" />
+
+and this as `flake.nix`:
+
+<Code code={flake} lang="nix" title="examples/mkderivation/flake.nix" />
+
+- `pname` and `version` give the name, `greet-1.0`.
+- `src` is the source: here the `src` folder. Nix copies it to the store, so
+  only that folder is part of the build.
+- `buildPhase` and `installPhase` are shell code that replaces the default
+  phase of that name. `$CC` is the C compiler `stdenv` provides; `$out` is
+  the output path, as in a raw derivation.
+- `runHook preBuild` and `runHook postBuild` run the hooks others may add
+  around a phase. Nixpkgs asks every replaced phase to start and end with
+  them.
+- `meta.mainProgram` tells `nix run` which program in `bin/` to start.
+
+## Step 1: evaluate
+
+<Code code={flakeConsole} lang="console" title="examples/mkderivation/flake.console" />
+
+- `mkDerivation` returns a derivation, just like `derivation` does. Its
+  output path is known before building, as before.
+- `drvAttrs` are the attributes it passed to `derivation`. Yours are among
+  them; `mkDerivation` added the rest, such as `buildInputs` and `doCheck`.
+- The `builder` is bash again. Its `args` are two scripts from Nixpkgs:
+  `source-stdenv.sh` sets up the environment and `default-builder.sh` runs
+  the phases. So `mkDerivation` is a raw derivation with a ready-made build
+  script.
+
+## Phases
+
+The build script runs these phases in order. Each does nothing when it has
+nothing to do:
+
+| Phase | Default action |
+| --- | --- |
+| `unpackPhase` | Unpacks `src` (an archive, or copies a folder) and enters it |
+| `patchPhase` | Applies `patches` |
+| `configurePhase` | Runs `./configure` if there is one |
+| `buildPhase` | Runs `make` if there is a `Makefile` |
+| `checkPhase` | Runs `make check` (or `make test`); skipped unless `doCheck = true` |
+| `installPhase` | Runs `make install` |
+| `fixupPhase` | Adjusts what's in `$out`: strips binaries, shrinks their library paths, fixes `#!` lines of scripts |
+
+So a project with `./configure`, `make`, `make install` needs no phases in
+its Nix code at all. To only add a step, use `preBuild`, `postInstall` and
+so on instead of replacing a whole phase.
+
+## Step 2: build and run
+
+The checks on this site can't build, so this was run by hand:
+
+```console
+$ nix build
+$ ./result/bin/greet
+Hello from greet
+$ readlink result
+/nix/store/rlc32bc85p84ncbkazf9xqfs5sfc6pwr-greet-1.0
+$ nix run
+Hello from greet
+$ nix log .#default | grep 'Running phase'
+Running phase: unpackPhase
+Running phase: patchPhase
+Running phase: updateAutotoolsGnuConfigScriptsPhase
+Running phase: configurePhase
+Running phase: buildPhase
+Running phase: installPhase
+Running phase: fixupPhase
+```
+
+- The first `nix build` downloads `stdenv` (compiler included) from the
+  binary cache, then builds `greet`. `result` points at the path step 1
+  printed.
+- `nix log` prints the build log Nix kept. The phases are those of the
+  table; `checkPhase` is missing because `doCheck` is off.
+  `updateAutotoolsGnuConfigScriptsPhase` is an extra phase `stdenv` adds on
+  Linux; it did nothing here.
+
+<Aside>
+  The full log also shows what each phase did, such as
+  `no configure script, doing nothing` and the stripping in `fixupPhase`.
+  Read it with `nix log .#default`.
+</Aside>
+
+## Cheat sheet
+
+```plaintext
+name and result path     nix eval .#PKG.name / .#PKG.outPath
+what was passed on       nix eval .#PKG.drvAttrs --apply builtins.attrNames
+build, run               nix build .#PKG / nix run .#PKG
+build log                nix log .#PKG
+replace a phase          buildPhase = '' runHook preBuild; …; runHook postBuild '';
+add to a phase           postInstall = '' … '';
+run the tests            doCheck = true;
+```
+
+## Learn more
+
+- [The standard environment](%%nixpkgs-manual-stdenv%%): `mkDerivation` and
+  every attribute it accepts.
+- [Phases](%%nixpkgs-manual-stdenv-phases%%): each phase and the variables
+  that control it.
+- [`nix log`](%%nix-manual-log%%).
