@@ -1,10 +1,17 @@
 {
   description = "Nix Mechanics — how Nix and NixOS actually work, explained !";
 
-  inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+  inputs = {
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+    # Only for the home-manager examples; see nix/transcript.nix.
+    home-manager = {
+      url = "github:nix-community/home-manager";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+  };
 
   outputs =
-    { self, nixpkgs }:
+    { self, nixpkgs, ... }@inputs:
     let
       # The only system the examples are run and checked on.
       system = "x86_64-linux";
@@ -21,7 +28,7 @@
 
       checks.${system} =
         import ./nix/check-examples.nix {
-          inherit pkgs nixpkgs;
+          inherit pkgs inputs;
           lockFile = ./flake.lock;
           root = ./examples;
         }
@@ -41,7 +48,7 @@
               curl
               jq
               (import ./nix/transcript.nix {
-                inherit pkgs nixpkgs;
+                inherit pkgs inputs;
                 lockFile = ./flake.lock;
               })
             ]);

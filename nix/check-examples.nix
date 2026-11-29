@@ -18,7 +18,7 @@
 # Returns an attrset of checks for the flake's `checks.<system>`.
 {
   pkgs,
-  nixpkgs,
+  inputs,
   lockFile,
   root,
 }:
@@ -55,14 +55,19 @@ let
 
   # A value or error expectation, never both. Neither is allowed only for files
   # a transcript in the same folder uses: ones it mentions (e.g. a NixOS
-  # configuration.nix evaluated there), and flake.nix (`.#…` refers to it).
+  # configuration.nix evaluated there), flake.nix (`.#…` refers to it), and
+  # files that flake.nix mentions (e.g. a home.nix in its modules).
   # No unverified examples.
   usedByTranscript =
     e:
+    let
+      flake = dirOf e + "/flake.nix";
+      mentionedBy = f: lib.hasInfix (baseNameOf e) (builtins.readFile f);
+    in
     lib.any (
       t:
       dirOf t == dirOf e
-      && (baseNameOf e == "flake.nix" || lib.hasInfix (baseNameOf e) (builtins.readFile t))
+      && (baseNameOf e == "flake.nix" || mentionedBy t || (lib.pathExists flake && mentionedBy flake))
     ) transcripts;
   badExpectations = lib.filter (
     e: if has e valueSuffix then hasError e else !hasError e && !usedByTranscript e
@@ -154,7 +159,7 @@ let
 
   # Transcripts (*.repl, *.console): replayed for real; output must match exactly.
   transcripts = lib.filter (p: lib.hasSuffix ".repl" p || lib.hasSuffix ".console" p) files;
-  transcriptTool = import ./transcript.nix { inherit pkgs nixpkgs lockFile; };
+  transcriptTool = import ./transcript.nix { inherit pkgs inputs lockFile; };
 
   transcriptsCheck =
     pkgs.runCommand "examples-transcripts"

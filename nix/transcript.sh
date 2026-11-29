@@ -18,12 +18,13 @@
 # run gets a fresh, empty store of its own, so commands can add paths and
 # create profiles, but can't build or download anything.
 #
-# Flakes: if the folder's flake.nix uses `github:NixOS/nixpkgs/nixos-unstable`,
-# its flake.lock is written from this project's lock (FLAKE_LOCK, set by
-# transcript.nix) and the pinned nixpkgs source is added to the store, so that
-# URL resolves without network. The input must be named `nixpkgs` and use
-# exactly that URL, otherwise Nix tries to re-lock and fails offline. A flake
-# without inputs gets no lock file, as for a reader.
+# Flakes: for each input of this project (FLAKE_INPUTS, set by transcript.nix)
+# whose URL appears quoted in the folder's flake.nix, e.g.
+# "github:NixOS/nixpkgs/nixos-unstable", the folder gets that input's entry
+# from this project's flake.lock (FLAKE_LOCK) and its source is added to the
+# store, so the URL resolves without network. The input must have the same
+# name and URL, and the same `follows`, otherwise Nix tries to re-lock and fails
+# offline. A flake without inputs gets no lock file, as for a reader.
 #
 # Commands run in a temporary copy of the transcript's folder, so they can
 # create files. Its path differs on every run, so it is printed as
@@ -49,9 +50,20 @@ export XDG_CACHE_HOME="$tmp/cache" TZ=UTC
 export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1
 export NIX_CONFIG=$'extra-experimental-features = nix-command flakes\nstore = local?root='"$tmp/root"
 
-if [ -f flake.nix ] && grep -qF 'github:NixOS/nixpkgs/nixos-unstable' flake.nix; then
-  cp "$FLAKE_LOCK" flake.lock && chmod u+w flake.lock
-  nix store add --name source "$NIXPKGS_SOURCE" > /dev/null
+inputs=()
+if [ -f flake.nix ]; then
+  while IFS=$'\t' read -r name url source; do
+    if grep -qF "\"$url\"" flake.nix; then
+      inputs+=("$name")
+      nix store add --name source "$source" > /dev/null
+    fi
+  done < "$FLAKE_INPUTS"
+fi
+if [ ${#inputs[@]} -gt 0 ]; then
+  jq -cj '$ARGS.positional as $names
+    | .nodes |= with_entries(select(.key == "root" or (.key | IN($names[]))))
+    | .nodes.root.inputs |= with_entries(select(.key | IN($names[])))' \
+    "$FLAKE_LOCK" --args "${inputs[@]}" > flake.lock
 fi
 
 # A path flake's lastModified (and so its narHash) comes from file mtimes; pin
