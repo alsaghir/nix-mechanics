@@ -189,11 +189,11 @@ Your [system flake](../nixos/system-as-a-flake.md), with `home.nix` next to
 - `useUserPackages` installs your packages to
   `/etc/profiles/per-user/you` instead of `~/.nix-profile`.
 
-This was run by hand, on a copy of a system flake in `~/test`, for user
+This was run by hand, on a copy of a system flake in `~/nm-hm`, for user
 `someuser`:
 
 ```console
-$ sudo nixos-rebuild test --flake ~/test#my-laptop
+$ sudo nixos-rebuild test --flake ~/nm-hm#my-laptop
 …
 the following new units were started: home-manager-someuser.service, …
 $ cat ~/.config/greeting
