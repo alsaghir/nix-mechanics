@@ -12,6 +12,7 @@ import lookupConsole from '../../../examples/seeing/lookup.console?raw';
 import selfFlake from '../../../examples/self/flake.nix?raw';
 import selfConsole from '../../../examples/self/flake.console?raw';
 import transcript from '../../../examples/seeing/user.repl?raw';
+import explore from '../../../examples/seeing/explore.repl?raw';
 
 Nix code is a description of a **value**. Evaluating it computes that value.
 Whenever you are unsure what some Nix code means, don't guess: evaluate it and
@@ -140,7 +141,8 @@ What it shows:
 - `:p` (print) evaluates everything and prints it in full.
 - `:t` tells you the type of a value.
 - A function prints as `«lambda ...»`. Call it to see what it returns.
-- `:doc` shows documentation for a built-in function.
+- `:doc` shows documentation for a function, see [Finding what
+  exists](#finding-what-exists).
 - An error doesn't end the session, so fix the input and try again.
 
 ### REPL commands
@@ -152,11 +154,43 @@ What it shows:
 :r              reload the flakes and files loaded so far (after editing them)
 :p <expr>       evaluate and print everything, not just the top level
 :t <expr>       show the type of a value
-:doc <expr>     show documentation of a built-in function
+:doc <expr>     show documentation of a function (built-in or Nixpkgs)
+:e <expr>       open the file that defines a function or package in $EDITOR
 :q              quit (or Ctrl+D)
+Tab             complete a name, e.g. builtins.<Tab> lists every built-in
 ```
 
 Full reference: [`nix repl`](%%nix-manual-repl%%).
+
+### Finding what exists
+
+This guide uses `nix repl` whenever you want to find out what a name is,
+where it comes from and how to use it. `nix eval` stays for getting one
+answer from the command line.
+
+Functions that are part of the Nix language itself are **built-ins**. You
+don't import them: they are all in the attribute set `builtins`, which is
+always there. Most need the `builtins.` prefix, as in `builtins.readFile`. A
+few, such as `map`, `import` and `derivation`, are also available without
+it. The [list of built-ins](%%nix-manual-builtins%%) marks which.
+
+<Code code={explore} lang="console" title="examples/seeing/explore.repl" />
+
+- `builtins.attrNames builtins` lists every built-in; `builtins.filter`
+  narrows the list down.
+- `builtins ? NAME` answers whether a built-in exists.
+- `readFile` exists, but only with the prefix. `map` works without it.
+- `:doc` prints a function's documentation. Built-in or from Nixpkgs, this is
+  the quickest way to learn what it takes and returns.
+
+Two more that can't be shown in a transcript, because they are interactive:
+
+- Type `builtins.` and press Tab to see every built-in; type more letters and
+  Tab again to narrow it down. This works for any attribute set, such as
+  `pkgs.stdenv.`
+- `:e` opens the Nix file that defines a function, so you can read its
+  source. It works for anything written in Nix (Nixpkgs functions, packages),
+  not for built-ins, which are written in C++.
 
 ## Older guides: `nix-instantiate --eval`
 

@@ -1,0 +1,38 @@
+nix-repl> builtins ? mkDerivation
+false
+
+nix-repl> :lf .
+Added 9 variables.
+_type, inputs, lastModified, lastModifiedDate, narHash, outPath, outputs, packages, sourceInfo
+
+nix-repl> pkgs = inputs.nixpkgs.legacyPackages.x86_64-linux
+
+nix-repl> :doc pkgs.stdenv.mkDerivation
+Function mkDerivation
+… defined at
+/nix/store/yxkqzvl5bf7knrh55lbl5xjxksq6ydmp-source/pkgs/stdenv/generic/make-derivation.nix:225:18
+
+This function creates a derivation, and returns it in the
+form of a package attribute set 
+https://nix.dev/manual/nix/latest/glossary#package-attribute-set
+that refers to the derivation's outputs.
+
+mkDerivation takes many argument attributes, most of which
+affect the derivation environment, but meta and passthru
+only directly affect package attributes.
+
+The mkDerivation argument attributes can be made to refer
+to one another by passing a function to mkDerivation. See 
+Fixed-point argument of mkDerivation.
+
+Reference documentation see:
+https://nixos.org/manual/nixpkgs/stable/#sec-using-stdenv
+
+:::{.note} This is used as the fundamental building block
+of most other functions in Nixpkgs for creating
+derivations.
+
+Most arguments are also passed through to the underlying
+call of derivation 
+https://nixos.org/manual/nix/stable/language/derivations.
+:::

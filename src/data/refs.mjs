@@ -44,6 +44,8 @@ export const refs = {
 	'nix-manual-repl': `${nixManual}command-ref/new-cli/nix3-repl.html`,
 	'nix-manual-instantiate': `${nixManual}command-ref/nix-instantiate.html`,
 	'nix-manual-show-trace': `${nixManual}command-ref/conf-file.html#conf-show-trace`,
+	'nix-manual-builtins': `${nixManual}language/builtins.html`,
+	'nix-manual-equality': `${nixManual}language/operators.html#equality`,
 	'nix-manual-builtin-trace': `${nixManual}language/builtins.html#builtins-trace`,
 	'nix-manual-builtin-deepseq': `${nixManual}language/builtins.html#builtins-deepSeq`,
 	'nix-manual-builtin-throw': `${nixManual}language/builtins.html#builtins-throw`,
@@ -75,7 +77,11 @@ export const refs = {
 	// Nixpkgs
 	'nixpkgs-manual-mkshell': 'https://nixos.org/manual/nixpkgs/stable/#sec-pkgs-mkShell',
 	'nixpkgs-manual-stdenv': 'https://nixos.org/manual/nixpkgs/stable/#chap-stdenv',
+	'nixpkgs-manual-using-stdenv': 'https://nixos.org/manual/nixpkgs/stable/#sec-using-stdenv',
 	'nixpkgs-manual-stdenv-phases': 'https://nixos.org/manual/nixpkgs/stable/#sec-stdenv-phases',
+	'nixpkgs-source-stdenv-chapter': 'https://github.com/NixOS/nixpkgs/blob/master/doc/stdenv/stdenv.chapter.md',
+	'nixpkgs-source-make-derivation': 'https://github.com/NixOS/nixpkgs/blob/master/pkgs/stdenv/generic/make-derivation.nix',
+	'nixpkgs-source-setup-sh': 'https://github.com/NixOS/nixpkgs/blob/master/pkgs/stdenv/generic/setup.sh',
 
 	// Tools
 	'direnv': 'https://direnv.net/',

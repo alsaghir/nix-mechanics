@@ -7,6 +7,7 @@ import { Aside, Code } from '@astrojs/starlight/components';
 import flake from '../../../../examples/mkderivation/flake.nix?raw';
 import greet from '../../../../examples/mkderivation/src/greet.c?raw';
 import flakeConsole from '../../../../examples/mkderivation/flake.console?raw';
+import explore from '../../../../examples/mkderivation/explore.repl?raw';
 
 A raw [derivation](/concepts/derivations/) runs one program in an empty
 environment: no compiler, no `PATH`, nothing you didn't pass in. Packages in
@@ -35,6 +36,23 @@ and this as `flake.nix`:
   around a phase. Nixpkgs asks every replaced phase to start and end with
   them.
 - `meta.mainProgram` tells `nix run` which program in `bin/` to start.
+
+### Where `mkDerivation` comes from
+
+Unlike `derivation`, `mkDerivation` is not part of the Nix language. It is
+Nix code in Nixpkgs, so a flake needs the `nixpkgs`
+[input](/concepts/flake-inputs/) to use it. Its full path is
+`nixpkgs.legacyPackages.x86_64-linux.stdenv.mkDerivation`: Nixpkgs packages
+are under `legacyPackages.SYSTEM`, and `stdenv` is one of them. In
+`nix repl`, from the folder with the example:
+
+<Code code={explore} lang="console" title="examples/mkderivation/explore.repl" />
+
+- `builtins ? mkDerivation` is `false`: not a built-in.
+- `:doc` names the file and line that define it,
+  `pkgs/stdenv/generic/make-derivation.nix` in Nixpkgs, and links to its
+  reference documentation.
+- `:e pkgs.stdenv.mkDerivation` opens that file in your editor.
 
 ## Step 1: evaluate
 
@@ -118,8 +136,13 @@ run the tests            doCheck = true;
 
 ## Learn more
 
-- [The standard environment](%%nixpkgs-manual-stdenv%%): `mkDerivation` and
-  every attribute it accepts.
+- [Using stdenv](%%nixpkgs-manual-using-stdenv%%): `mkDerivation` and
+  every attribute it accepts, part of [the standard
+  environment](%%nixpkgs-manual-stdenv%%) chapter.
 - [Phases](%%nixpkgs-manual-stdenv-phases%%): each phase and the variables
   that control it.
+- The sources, for when the manual isn't enough:
+  [the chapter itself](%%nixpkgs-source-stdenv-chapter%%),
+  [`make-derivation.nix`](%%nixpkgs-source-make-derivation%%) (the function)
+  and [`setup.sh`](%%nixpkgs-source-setup-sh%%) (the default phases).
 - [`nix log`](%%nix-manual-log%%).

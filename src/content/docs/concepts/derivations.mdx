@@ -6,6 +6,7 @@ description: What a derivation is, how Nix turns your code into a build recipe, 
 import { Aside, Code } from '@astrojs/starlight/components';
 import flake from '../../../../examples/derivations/flake.nix?raw';
 import flakeConsole from '../../../../examples/derivations/flake.console?raw';
+import explore from '../../../../examples/derivations/explore.repl?raw';
 
 Every package in Nix is a **derivation**: a build recipe. So is your whole
 NixOS system. Nix handles a derivation in two steps:
@@ -36,6 +37,26 @@ package:
 - Every other attribute, here `message`, is passed to the builder as an
   environment variable.
 - Nix also sets `out` to the path the result must be written to.
+
+### Where `derivation` comes from
+
+`derivation` is a [built-in](/seeing-what-nix-sees/#finding-what-exists):
+part of the Nix language, so the flake uses it without importing anything.
+It is one of the few built-ins you can call without the `builtins.` prefix.
+To check this yourself, and read its documentation, start `nix repl`:
+
+<Code code={explore} lang="console" title="examples/derivations/explore.repl" />
+
+- `builtins ? derivation` is `true`: it is a built-in.
+- `:doc` says what it takes and returns, and points to `stdenv.mkDerivation`
+  for real packages. Its links go to an older version of the Nix manual; the
+  current page is [Derivations](%%nix-manual-derivations%%).
+
+<Aside>
+`builtins.derivation == derivation` is `false`, although both are the same
+function: `==` [doesn't compare functions](%%nix-manual-equality%%), it
+gives `false` for them. Use `builtins ? derivation` instead.
+</Aside>
 
 ## Step 1: evaluate, and see the recipe
 
