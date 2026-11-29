@@ -17,7 +17,8 @@ this page applies them to NixOS.
 The installer sets NixOS up without a flake: `nixos-rebuild` takes Nixpkgs
 from the **channel**, whatever version you last downloaded with
 `nixos-rebuild switch --upgrade`. With a `flake.nix` in `/etc/nixos`, Nixpkgs
-becomes an **input**, pinned in `flake.lock`. The same files then build the
+becomes an **input**, pinned in `flake.lock` (see
+[Flake inputs](/concepts/flake-inputs/)). The same files then build the
 same system, on any machine, until you update the lock. The rest of this
 track assumes this setup.
 

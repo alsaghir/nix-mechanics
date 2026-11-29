@@ -1,0 +1,36 @@
+nix-repl> :lf .
+Added 9 variables.
+_type, inputs, lastModified, lastModifiedDate, narHash, outPath, outputs, packages, sourceInfo
+
+nix-repl> inputs.nixpkgs.rev
+"d4f25a3e562008648d45bcf2d70bcc7422cad84e"
+
+nix-repl> inputs.nixpkgs.outPath
+"/nix/store/yxkqzvl5bf7knrh55lbl5xjxksq6ydmp-source"
+
+nix-repl> builtins.attrNames inputs.nixpkgs
+[
+  "_type"
+  "checks"
+  "devShells"
+  "formatter"
+  "htmlDocs"
+  "inputs"
+  "lastModified"
+  "lastModifiedDate"
+  "legacyPackages"
+  "lib"
+  "narHash"
+  "nixosModules"
+  "outPath"
+  "outputs"
+  "rev"
+  "shortRev"
+  "sourceInfo"
+]
+
+nix-repl> inputs.nixpkgs.legacyPackages.x86_64-linux.hello
+«derivation /nix/store/0mvzg2dqivqc8ndvy2dxsh1zx9385ysn-hello-2.12.3.drv»
+
+nix-repl> builtins.pathExists "${inputs.nixpkgs}/pkgs/by-name/he/hello/package.nix"
+true

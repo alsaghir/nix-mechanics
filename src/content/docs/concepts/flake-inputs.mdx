@@ -1,0 +1,101 @@
+---
+title: Flake inputs
+description: What inputs.nixpkgs.url means, what Nix downloads for it (not a Git clone), where it keeps it, and what the nixpkgs argument of outputs holds.
+---
+
+import { Code } from '@astrojs/starlight/components';
+import flake from '../../../../examples/first-flake/flake.nix?raw';
+import inputsRepl from '../../../../examples/first-flake/inputs.repl?raw';
+
+Almost every flake starts with this line:
+
+```nix
+inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+```
+
+It says: this flake depends on another flake, the Nixpkgs repository on
+GitHub, and calls it `nixpkgs`. This page explains each part, what Nix
+fetches for it, and what you get in `outputs`. It uses the flake from
+[Your first flake](/other-distro/first-flake/):
+
+<Code code={flake} lang="nix" title="examples/first-flake/flake.nix" />
+
+## The line, part by part
+
+- `inputs` is an attribute set: one attribute per dependency.
+- `nixpkgs` is the name **you** choose for this dependency. `outputs` gets it
+  as an argument with the same name, so `{ nixpkgs, ... }` must match it.
+- `inputs.nixpkgs.url = …` is short for
+  `inputs = { nixpkgs = { url = …; }; };`. Each dot opens a nested attribute
+  set.
+- The URL is a **flake reference**: where the flake is.
+  `github:NixOS/nixpkgs/nixos-unstable` means the GitHub repository
+  `NixOS/nixpkgs`, branch `nixos-unstable`.
+
+Other common forms:
+
+| Flake reference | Means |
+| --- | --- |
+| `github:NixOS/nixpkgs` | The default branch |
+| `github:NixOS/nixpkgs/nixos-%%nixos-release%%` | A branch or tag |
+| `github:NixOS/nixpkgs/d4f25a3e562008648d45bcf2d70bcc7422cad84e` | One exact commit |
+| `git+https://example.org/repo.git?ref=main` | Any Git server, a branch |
+| `path:/home/you/other-flake` | A folder on this machine |
+
+All forms: [Flake references](%%nix-manual-flake-references%%).
+
+## What Nix fetches: one commit, not a clone
+
+For a `github:` input, Nix doesn't run `git clone` and gets no Git history.
+The first time a command needs the input:
+
+1. It asks GitHub which commit the branch `nixos-unstable` points at now.
+2. It downloads only that commit, as an archive
+   (`github.com/NixOS/nixpkgs/archive/COMMIT.tar.gz`), and unpacks it into
+   its cache, `~/.cache/nix/tarball-cache-v2`.
+3. It writes the commit and a hash of the files to `flake.lock`, and puts
+   the files in the store as `/nix/store/…-source`. For the Nixpkgs commit
+   used on this site, that's 207 MiB.
+
+After that, `flake.lock` decides. Every command uses the locked commit, found
+in the cache or the store, without asking GitHub again, even when the branch
+has moved on. `nix flake update` repeats step 1 and locks the new commit.
+`nix flake metadata` shows what is locked
+([Your first flake](/other-distro/first-flake/#flakelock)).
+
+## What `outputs` gets
+
+The `nixpkgs` argument isn't the files. It's the Nixpkgs flake **evaluated**:
+its outputs, plus some details about its source. Load the flake in
+[`nix repl`](/seeing-what-nix-sees/#nix-repl-explore-step-by-step), where
+`inputs` holds the same value:
+
+<Code code={inputsRepl} lang="console" title="examples/first-flake/inputs.repl" />
+
+- `rev` is the locked commit and `outPath` is where its files are in the
+  store. Using the input in a string, as in `"${inputs.nixpkgs}/pkgs/…"`,
+  gives that path.
+- `legacyPackages`, `lib` and `nixosModules` are outputs of the Nixpkgs
+  flake, like `packages` is an output of yours.
+- `nixpkgs.legacyPackages.x86_64-linux.hello` is therefore GNU Hello as
+  defined at that commit: a [derivation](/concepts/derivations/), not built
+  yet.
+- In a NixOS flake, `nixpkgs.lib.nixosSystem` is a function from the same
+  `lib` output ([Your system as a flake](/nixos/system-as-a-flake/)).
+
+The rest of `inputs` is also in the argument to `outputs`, together with
+[`self`](/seeing-what-nix-sees/#self-the-flake-itself), this flake's own
+outputs.
+
+## Cheat sheet
+
+```plaintext
+add an input             inputs.NAME.url = "github:OWNER/REPO/BRANCH";
+use it                   outputs = { self, NAME, ... }: …
+see what is locked       nix flake metadata
+lock the newest commit   nix flake update
+look inside an input     nix repl, then :lf . and inputs.NAME
+```
+
+More: [`flake.nix` format](%%nix-manual-flake-format%%),
+[Lock files](%%nix-manual-flake-lock-files%%).

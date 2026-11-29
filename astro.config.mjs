@@ -43,7 +43,10 @@ export default defineConfig({
 				},
 				{
 					label: 'Concepts',
-					items: [{ label: 'Derivations', slug: 'concepts/derivations' }],
+					items: [
+						{ label: 'Flake inputs', slug: 'concepts/flake-inputs' },
+						{ label: 'Derivations', slug: 'concepts/derivations' },
+					],
 				},
 				{
 					label: 'About',

@@ -35,7 +35,8 @@ Save this as `flake.nix`:
 <Code code={flake} lang="nix" title="examples/first-flake/flake.nix" />
 
 - `inputs.nixpkgs.url` points at the `nixos-unstable` branch of Nixpkgs on
-  GitHub.
+  GitHub. What Nix downloads for it, and what `nixpkgs` holds:
+  [Flake inputs](/concepts/flake-inputs/).
 - `outputs` is a function. Nix calls it with the fetched inputs, here
   `nixpkgs`, and it returns an attribute set.
 - `packages.x86_64-linux.default` is the package this flake provides on
