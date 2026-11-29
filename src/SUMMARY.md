@@ -27,6 +27,7 @@
 - [Packages with mkDerivation](concepts/mkderivation.md)
 - [Debugging a build](concepts/debugging-builds.md)
 - [Changing a package](concepts/overrides.md)
+- [Overlays](concepts/overlays.md)
 
 # About
 

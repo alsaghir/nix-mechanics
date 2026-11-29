@@ -83,6 +83,9 @@ in
   nixpkgs-manual-overrides = "${nixpkgsManual}#chap-overrides";
   nixpkgs-manual-override = "${nixpkgsManual}#sec-pkg-override";
   nixpkgs-manual-overrideattrs = "${nixpkgsManual}#sec-pkg-overrideAttrs";
+  nixpkgs-manual-overlays = "${nixpkgsManual}#chap-overlays";
+  nixpkgs-manual-overlays-definition = "${nixpkgsManual}#sec-overlays-definition";
+  nixpkgs-manual-overlays-argument = "${nixpkgsManual}#sec-overlays-argument";
   nixpkgs-source-stdenv-chapter = "https://github.com/NixOS/nixpkgs/blob/master/doc/stdenv/stdenv.chapter.md";
   nixpkgs-source-make-derivation = "https://github.com/NixOS/nixpkgs/blob/master/pkgs/stdenv/generic/make-derivation.nix";
   nixpkgs-source-setup-sh = "https://github.com/NixOS/nixpkgs/blob/master/pkgs/stdenv/generic/setup.sh";

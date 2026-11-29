@@ -1,0 +1,20 @@
+nix-repl> :lf .
+Added 10 variables.
+_type, inputs, lastModified, lastModifiedDate, narHash, outPath, outputs, overlays, packages, sourceInfo
+
+nix-repl> plain = inputs.nixpkgs.legacyPackages.x86_64-linux
+
+nix-repl> plain.hello.name
+"hello-2.12.3"
+
+nix-repl> plain ? greet-twice
+false
+
+nix-repl> packages.x86_64-linux.hello.name
+"hello-hi-2.12.3"
+
+nix-repl> (plain.extend overlays.default).hello.name
+"hello-hi-2.12.3"
+
+nix-repl> overlays.default
+«lambda @ /nix/store/9rdkky02xfxnz9j47sp10n07x1scmbqr-source/overlay.nix:1:1»

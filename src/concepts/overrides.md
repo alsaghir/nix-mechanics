@@ -118,3 +118,8 @@ does it have them?                     pkgs.PKG ? override / ? overrideAttrs
   [`overrideAttrs`](%%nixpkgs-manual-overrideattrs%%).
 - [`customisation.nix`](%%nixpkgs-source-customisation%%): the source of
   `override` (`makeOverridable`).
+
+## Next
+
+- [Overlays](overlays.md): put the changed package into Nixpkgs, so every
+  package that uses it gets it.

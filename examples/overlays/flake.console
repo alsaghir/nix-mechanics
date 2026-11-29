@@ -1,0 +1,20 @@
+$ nix flake show
+path:/home/you/example?lastModified=1&narHash=sha256-ah2legaHL/YGj1PhOHVFPX1udVTt0Hmcyl8cG2Cc1Lw%3D
+├───overlays
+│   └───default: Nixpkgs overlay
+└───packages
+    └───x86_64-linux
+        ├───greet-twice: package 'greet-twice'
+        └───hello: package 'hello-hi-2.12.3'
+[exit 0]
+
+$ nix eval .#hello.name
+"hello-hi-2.12.3"
+[exit 0]
+
+$ nix eval .#greet-twice.text
+"#!/nix/store/1cyiaq51190ixf0i9zs3rk4wqrfcxsvl-bash-5.3p20/bin/bash\n/nix/store/r29w9ii75pw6qh6gmxgx6c26bz1kpxgx-hello-hi-2.12.3/bin/hi\n/nix/store/r29w9ii75pw6qh6gmxgx6c26bz1kpxgx-hello-hi-2.12.3/bin/hi\n\n"
+[exit 0]
+
+$ nix flake check
+[exit 0]
