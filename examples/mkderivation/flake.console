@@ -3,7 +3,7 @@ $ nix eval .#default.name
 [exit 0]
 
 $ nix eval .#default.outPath
-"/nix/store/rlc32bc85p84ncbkazf9xqfs5sfc6pwr-greet-1.0"
+"/nix/store/rkz6dwbr1x5bbqip6dn21azqnxyya18a-greet-1.0"
 [exit 0]
 
 $ nix eval .#default.drvAttrs --apply builtins.attrNames
@@ -11,9 +11,9 @@ $ nix eval .#default.drvAttrs --apply builtins.attrNames
 [exit 0]
 
 $ nix eval .#default.drvAttrs.builder
-"/nix/store/hasnvc0j36gg6qrdsfcx7yivx3c2bpqr-bash-5.3p20/bin/bash"
+"/nix/store/1cyiaq51190ixf0i9zs3rk4wqrfcxsvl-bash-5.3p20/bin/bash"
 [exit 0]
 
 $ nix eval .#default.drvAttrs.args
-[ "-e" /nix/store/yxkqzvl5bf7knrh55lbl5xjxksq6ydmp-source/pkgs/stdenv/generic/source-stdenv.sh /nix/store/yxkqzvl5bf7knrh55lbl5xjxksq6ydmp-source/pkgs/stdenv/generic/default-builder.sh ]
+[ "-e" /nix/store/m3jlxd4kwnzrz3jhkgrb5s64bfvmzjxz-source/pkgs/stdenv/generic/source-stdenv.sh /nix/store/m3jlxd4kwnzrz3jhkgrb5s64bfvmzjxz-source/pkgs/stdenv/generic/default-builder.sh ]
 [exit 0]

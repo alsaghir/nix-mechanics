@@ -1,11 +1,4 @@
----
-title: Flake inputs
-description: What inputs.nixpkgs.url means, what Nix downloads for it (not a Git clone), where it keeps it, and what the nixpkgs argument of outputs holds.
----
-
-import { Code } from '@astrojs/starlight/components';
-import flake from '../../../../examples/first-flake/flake.nix?raw';
-import inputsRepl from '../../../../examples/first-flake/inputs.repl?raw';
+# Flake inputs
 
 Almost every flake starts with this line:
 
@@ -16,9 +9,13 @@ inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
 It says: this flake depends on another flake, the Nixpkgs repository on
 GitHub, and calls it `nixpkgs`. This page explains each part, what Nix
 fetches for it, and what you get in `outputs`. It uses the flake from
-[Your first flake](/other-distro/first-flake/):
+[Your first flake](../other-distro/first-flake.md):
 
-<Code code={flake} lang="nix" title="examples/first-flake/flake.nix" />
+`examples/first-flake/flake.nix`:
+
+```nix
+{{#include ../../examples/first-flake/flake.nix}}
+```
 
 ## The line, part by part
 
@@ -38,7 +35,7 @@ Other common forms:
 | --- | --- |
 | `github:NixOS/nixpkgs` | The default branch |
 | `github:NixOS/nixpkgs/nixos-%%nixos-release%%` | A branch or tag |
-| `github:NixOS/nixpkgs/d4f25a3e562008648d45bcf2d70bcc7422cad84e` | One exact commit |
+| `github:NixOS/nixpkgs/78cc855faf4382e44b781c23bf9f456b924ef0e2` | One exact commit |
 | `git+https://example.org/repo.git?ref=main` | Any Git server, a branch |
 | `path:/home/you/other-flake` | A folder on this machine |
 
@@ -61,16 +58,20 @@ After that, `flake.lock` decides. Every command uses the locked commit, found
 in the cache or the store, without asking GitHub again, even when the branch
 has moved on. `nix flake update` repeats step 1 and locks the new commit.
 `nix flake metadata` shows what is locked
-([Your first flake](/other-distro/first-flake/#flakelock)).
+([Your first flake](../other-distro/first-flake.md#flakelock)).
 
 ## What `outputs` gets
 
 The `nixpkgs` argument isn't the files. It's the Nixpkgs flake **evaluated**:
 its outputs, plus some details about its source. Load the flake in
-[`nix repl`](/seeing-what-nix-sees/#nix-repl-explore-step-by-step), where
+[`nix repl`](../seeing-what-nix-sees.md#nix-repl-explore-step-by-step), where
 `inputs` holds the same value:
 
-<Code code={inputsRepl} lang="console" title="examples/first-flake/inputs.repl" />
+`examples/first-flake/inputs.repl`:
+
+```console
+{{#include ../../examples/first-flake/inputs.repl}}
+```
 
 - `rev` is the locked commit and `outPath` is where its files are in the
   store. Using the input in a string, as in `"${inputs.nixpkgs}/pkgs/…"`,
@@ -78,13 +79,13 @@ its outputs, plus some details about its source. Load the flake in
 - `legacyPackages`, `lib` and `nixosModules` are outputs of the Nixpkgs
   flake, like `packages` is an output of yours.
 - `nixpkgs.legacyPackages.x86_64-linux.hello` is therefore GNU Hello as
-  defined at that commit: a [derivation](/concepts/derivations/), not built
+  defined at that commit: a [derivation](derivations.md), not built
   yet.
 - In a NixOS flake, `nixpkgs.lib.nixosSystem` is a function from the same
-  `lib` output ([Your system as a flake](/nixos/system-as-a-flake/)).
+  `lib` output ([Your system as a flake](../nixos/system-as-a-flake.md)).
 
 The rest of `inputs` is also in the argument to `outputs`, together with
-[`self`](/seeing-what-nix-sees/#self-the-flake-itself), this flake's own
+[`self`](../seeing-what-nix-sees.md#self-the-flake-itself), this flake's own
 outputs.
 
 ## Cheat sheet

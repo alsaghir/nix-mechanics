@@ -1,34 +1,34 @@
 $ nix eval .#default
-«derivation /nix/store/l11rn1yd4j9ja7g43ckia9cg19jv0sgr-greeting.drv»
+«derivation /nix/store/c38mglh3xrh7m9cjvr6flj827pypfrv8-greeting.drv»
 [exit 0]
 
 $ nix eval .#default.outPath
-"/nix/store/5va5mypilqvma9z56afzbr00ax8hg0w4-greeting"
+"/nix/store/iyqzlpnq4hg4vaaf4m2m92mmkbmm6879-greeting"
 [exit 0]
 
 $ nix path-info "$(nix eval --raw .#default.drvPath)"
-/nix/store/l11rn1yd4j9ja7g43ckia9cg19jv0sgr-greeting.drv
+/nix/store/c38mglh3xrh7m9cjvr6flj827pypfrv8-greeting.drv
 [exit 0]
 
 $ nix derivation show --pretty .#default
 {
   "derivations": {
-    "l11rn1yd4j9ja7g43ckia9cg19jv0sgr-greeting.drv": {
+    "c38mglh3xrh7m9cjvr6flj827pypfrv8-greeting.drv": {
       "args": [
         "-c",
         "echo $message > $out"
       ],
-      "builder": "/nix/store/lfm00fnq66xfgbn099vqckabyl5jllz6-bash-interactive-5.3p20/bin/bash",
+      "builder": "/nix/store/f2vx9dwv62pmwpz26nsv94kq5jb7b3gp-bash-interactive-5.3p20/bin/bash",
       "env": {
-        "builder": "/nix/store/lfm00fnq66xfgbn099vqckabyl5jllz6-bash-interactive-5.3p20/bin/bash",
+        "builder": "/nix/store/f2vx9dwv62pmwpz26nsv94kq5jb7b3gp-bash-interactive-5.3p20/bin/bash",
         "message": "Hello",
         "name": "greeting",
-        "out": "/nix/store/5va5mypilqvma9z56afzbr00ax8hg0w4-greeting",
+        "out": "/nix/store/iyqzlpnq4hg4vaaf4m2m92mmkbmm6879-greeting",
         "system": "x86_64-linux"
       },
       "inputs": {
         "drvs": {
-          "kflvs7jxvlz0ipa80jxkn0dpgngnn53s-bash-interactive-5.3p20.drv": {
+          "wd0z77yxfr9li26vv07vmd93hjigd35a-bash-interactive-5.3p20.drv": {
             "dynamicOutputs": {},
             "outputs": [
               "out"
@@ -40,7 +40,7 @@ $ nix derivation show --pretty .#default
       "name": "greeting",
       "outputs": {
         "out": {
-          "path": "5va5mypilqvma9z56afzbr00ax8hg0w4-greeting"
+          "path": "iyqzlpnq4hg4vaaf4m2m92mmkbmm6879-greeting"
         }
       },
       "system": "x86_64-linux",
@@ -55,5 +55,5 @@ $ sed -i 's/"Hello"/"Hi"/' flake.nix
 [exit 0]
 
 $ nix eval .#default.outPath
-"/nix/store/s19j91k8p784xp0h7aky5w2lrzkgdy0s-greeting"
+"/nix/store/00d39kw2dx20iv9c1kcaccd3mrsv7z79-greeting"
 [exit 0]

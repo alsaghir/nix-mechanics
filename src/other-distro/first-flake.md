@@ -1,16 +1,8 @@
----
-title: Your first flake
-description: Create a minimal flake.nix, see what it provides, check it, and run it. Inputs, outputs, flake.lock, and why Nix only sees files Git tracks.
----
-
-import { Aside, Code } from '@astrojs/starlight/components';
-import flake from '../../../../examples/first-flake/flake.nix?raw';
-import flakeConsole from '../../../../examples/first-flake/flake.console?raw';
-import gitConsole from '../../../../examples/first-flake/git.console?raw';
+# Your first flake
 
 This page assumes the foundations:
-[Start here](/start-here/), [Seeing what Nix sees](/seeing-what-nix-sees/)
-and [Reading errors and tracing](/reading-errors/).
+[Start here](../start-here.md), [Seeing what Nix sees](../seeing-what-nix-sees.md)
+and [Reading errors and tracing](../reading-errors.md).
 
 A **flake** is a folder with a `flake.nix` file in it. That file says two
 things:
@@ -32,11 +24,15 @@ git init
 
 Save this as `flake.nix`:
 
-<Code code={flake} lang="nix" title="examples/first-flake/flake.nix" />
+`examples/first-flake/flake.nix`:
+
+```nix
+{{#include ../../examples/first-flake/flake.nix}}
+```
 
 - `inputs.nixpkgs.url` points at the `nixos-unstable` branch of Nixpkgs on
   GitHub. What Nix downloads for it, and what `nixpkgs` holds:
-  [Flake inputs](/concepts/flake-inputs/).
+  [Flake inputs](../concepts/flake-inputs.md).
 - `outputs` is a function. Nix calls it with the fetched inputs, here
   `nixpkgs`, and it returns an attribute set.
 - `packages.x86_64-linux.default` is the package this flake provides on
@@ -52,13 +48,17 @@ Why that matters is [step 3](#3-nix-only-sees-files-git-tracks).
 
 ## 2. Look at it
 
-<Code code={flakeConsole} lang="console" title="examples/first-flake/flake.console" />
+`examples/first-flake/flake.console`:
+
+```console
+{{#include ../../examples/first-flake/flake.console}}
+```
 
 - `nix flake show` lists the outputs, without building anything.
 - `.#packages.x86_64-linux.default.name` is a **flake reference** (`.`, the
   flake in this folder), then `#`, then an attribute path into its outputs.
   `nix eval` prints that value, as in
-  [Seeing what Nix sees](/seeing-what-nix-sees/).
+  [Seeing what Nix sees](../seeing-what-nix-sees.md).
 - `nix flake metadata` shows where each input is locked: `nixpkgs` is pinned
   to one commit, with a hash of its contents.
 - `nix flake check` evaluates the outputs and reports problems. No output
@@ -85,18 +85,21 @@ the next command sees it. Commit it together with `flake.nix`. Details:
 When a flake is in a Git repository, Nix copies only the files Git knows
 about. A file you created but didn't `git add` doesn't exist for Nix:
 
-<Code code={gitConsole} lang="console" title="examples/first-flake/git.console" />
+`examples/first-flake/git.console`:
+
+```console
+{{#include ../../examples/first-flake/git.console}}
+```
 
 - The error names the file and the fix. `git add -N` (`--intent-to-add`) is
   enough: Nix reads the file as it is on disk, committed or not.
 - `warning: Git tree … is dirty` means there are uncommitted changes. Nix
   uses them anyway; the warning goes away after a commit.
 
-<Aside type="caution">
-  This applies to every file a flake uses, not only `flake.nix`. If a new
-  file seems to be ignored, or Nix says a path does not exist, run
-  `git status` first.
-</Aside>
+> [!WARNING]
+> This applies to every file a flake uses, not only `flake.nix`. If a new
+> file seems to be ignored, or Nix says a path does not exist, run
+> `git status` first.
 
 Outside a Git repository, Nix uses every file in the folder, as in step 2.
 Details: [Flake references](%%nix-manual-flake-references%%) (path-like
@@ -127,7 +130,7 @@ commit, plus the paths it downloads.
   `packages.x86_64-linux.default` from the flake in this folder (an
   `apps.x86_64-linux.default` would come first). Of the package, it starts
   `bin/hello`: the program named by `meta.mainProgram`, else by `pname`. All
-  defaults: [What `.#` looks up](/seeing-what-nix-sees/#what--looks-up).
+  defaults: [What `.#` looks up](../seeing-what-nix-sees.md#what--looks-up).
 - `nix build` puts the package in the store and links it as `./result`.
   Delete the link when you no longer need it; `result` should not be
   committed.
@@ -151,5 +154,5 @@ build the default      nix build               (./result)
 
 ## Next in this track
 
-[Dev shells with direnv](/other-distro/dev-shells/): the tools a project
+[Dev shells with direnv](dev-shells.md): the tools a project
 needs, loaded when you enter its folder.

@@ -10,7 +10,7 @@ nix-repl> pkgs = inputs.nixpkgs.legacyPackages.x86_64-linux
 nix-repl> :doc pkgs.stdenv.mkDerivation
 Function mkDerivation
 … defined at
-/nix/store/yxkqzvl5bf7knrh55lbl5xjxksq6ydmp-source/pkgs/stdenv/generic/make-derivation.nix:225:18
+/nix/store/m3jlxd4kwnzrz3jhkgrb5s64bfvmzjxz-source/pkgs/stdenv/generic/make-derivation.nix:225:18
 
 This function creates a derivation, and returns it in the
 form of a package attribute set 

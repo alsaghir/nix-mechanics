@@ -1,18 +1,4 @@
----
-title: Seeing what Nix sees
-description: The commands that evaluate Nix code, so you can check any value yourself instead of guessing.
----
-
-import { Aside, Code } from '@astrojs/starlight/components';
-import user from '../../../examples/seeing/user.nix?raw';
-import flake from '../../../examples/seeing/flake.nix?raw';
-import flakeConsole from '../../../examples/seeing/flake.console?raw';
-import evalConsole from '../../../examples/seeing/eval.console?raw';
-import lookupConsole from '../../../examples/seeing/lookup.console?raw';
-import selfFlake from '../../../examples/self/flake.nix?raw';
-import selfConsole from '../../../examples/self/flake.console?raw';
-import transcript from '../../../examples/seeing/user.repl?raw';
-import explore from '../../../examples/seeing/explore.repl?raw';
+# Seeing what Nix sees
 
 Nix code is a description of a **value**. Evaluating it computes that value.
 Whenever you are unsure what some Nix code means, don't guess: evaluate it and
@@ -23,22 +9,29 @@ look. This page shows the two commands that do that.
 | `nix eval` | Get one answer from a flake, a file or an expression |
 | `nix repl` | Explore interactively, step by step |
 
-<Aside>
-  `nix eval` and flakes need the modern commands. If Nix says
-  `experimental Nix feature 'nix-command' is disabled` (or `'flakes'`),
-  [enable them](/start-here/#enable-the-modern-commands) first.
-</Aside>
+> [!NOTE]
+> `nix eval` and flakes need the modern commands. If Nix says
+> `experimental Nix feature 'nix-command' is disabled` (or `'flakes'`),
+> [enable them](start-here.md#enable-the-modern-commands) first.
 
 ## The example
 
 Your own setup will be a flake, so the examples look at a value through one.
 In a new folder, save this as `user.nix`:
 
-<Code code={user} lang="nix" title="examples/seeing/user.nix" />
+`examples/seeing/user.nix`:
+
+```nix
+{{#include ../examples/seeing/user.nix}}
+```
 
 and this as `flake.nix` next to it:
 
-<Code code={flake} lang="nix" title="examples/seeing/flake.nix" />
+`examples/seeing/flake.nix`:
+
+```nix
+{{#include ../examples/seeing/flake.nix}}
+```
 
 A flake's `outputs` function returns an attribute set, and each attribute is
 an **output**. This flake has one output, `user`, whose value is the content
@@ -46,7 +39,11 @@ of `user.nix`. Run the commands below from that folder.
 
 ## `nix eval`: one answer
 
-<Code code={flakeConsole} lang="console" title="examples/seeing/flake.console" />
+`examples/seeing/flake.console`:
+
+```console
+{{#include ../examples/seeing/flake.console}}
+```
 
 - `.#user` means "the `user` output of the flake in this folder (`.`)".
   [What `.#` looks up](#what--looks-up) shows the exact rule.
@@ -64,7 +61,11 @@ it with `echo $?` right after the command.
 For a quick look you don't need a flake. `--file` evaluates a file, and
 `--expr` evaluates the expression you type:
 
-<Code code={evalConsole} lang="console" title="examples/seeing/eval.console" />
+`examples/seeing/eval.console`:
+
+```console
+{{#include ../examples/seeing/eval.console}}
+```
 
 Full reference: [`nix eval`](%%nix-manual-eval%%).
 
@@ -73,7 +74,11 @@ Full reference: [`nix eval`](%%nix-manual-eval%%).
 `.#user` worked above, but Nix doesn't read it as "the `user` output" right
 away. It tries a short list of places and uses the first one that exists:
 
-<Code code={lookupConsole} lang="console" title="examples/seeing/lookup.console" />
+`examples/seeing/lookup.console`:
+
+```console
+{{#include ../examples/seeing/lookup.console}}
+```
 
 - The first command prints your **system**, which flakes use to pick
   outputs for your machine: `x86_64-linux` is 64-bit Intel or AMD Linux.
@@ -108,15 +113,23 @@ else its `pname`, or else its `name` without the version. Details:
 is always there: `self`, this flake's own outputs and source. Through it, one
 output can use another. In a new folder:
 
-<Code code={selfFlake} lang="nix" title="examples/self/flake.nix" />
+`examples/self/flake.nix`:
 
-<Code code={selfConsole} lang="console" title="examples/self/flake.console" />
+```nix
+{{#include ../examples/self/flake.nix}}
+```
+
+`examples/self/flake.console`:
+
+```console
+{{#include ../examples/self/flake.console}}
+```
 
 - `self.name` is the `name` output, so `greeting` is `"Hello, Ada!"`.
 - `packages.x86_64-linux.default = self.greeting` gives the flake a default,
   so `nix eval .#` now has something to evaluate.
 - `nix eval` accepts any value there, but `packages` is meant for packages
-  (built things, see [Derivations](/concepts/derivations/)), and
+  (built things, see [Derivations](concepts/derivations.md)), and
   `nix flake check` says so. (The `[exit 0]` is from `tail`; `nix flake
   check` alone exits 1.)
 
@@ -126,10 +139,14 @@ More: [`self` and other inputs](%%nix-manual-flake-format%%).
 
 `nix repl` keeps state between lines, so you can load a flake, look inside it,
 define helpers and try them. This transcript is replayed in a real `nix repl`
-by the [example check](/about/verified-examples/), so every output below is
+by the [example check](about/verified-examples.md), so every output below is
 exactly what Nix prints:
 
-<Code code={transcript} lang="console" title="examples/seeing/user.repl" />
+`examples/seeing/user.repl`:
+
+```console
+{{#include ../examples/seeing/user.repl}}
+```
 
 What it shows:
 
@@ -174,7 +191,11 @@ always there. Most need the `builtins.` prefix, as in `builtins.readFile`. A
 few, such as `map`, `import` and `derivation`, are also available without
 it. The [list of built-ins](%%nix-manual-builtins%%) marks which.
 
-<Code code={explore} lang="console" title="examples/seeing/explore.repl" />
+`examples/seeing/explore.repl`:
+
+```console
+{{#include ../examples/seeing/explore.repl}}
+```
 
 - `builtins.attrNames builtins` lists every built-in; `builtins.filter`
   narrows the list down.
@@ -208,5 +229,5 @@ reference: [`nix-instantiate`](%%nix-manual-instantiate%%).
 
 ## Next
 
-- [Reading errors and tracing](/reading-errors/): what to do when evaluation
+- [Reading errors and tracing](reading-errors.md): what to do when evaluation
   fails.

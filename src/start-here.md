@@ -1,10 +1,4 @@
----
-title: Start here
-description: Get from nothing installed to a working Nix setup you can verify — whether you want NixOS, Nix on your current system, or already run NixOS.
----
-
-import { Aside, Code, Steps, Tabs, TabItem } from '@astrojs/starlight/components';
-import firstEval from '../../../examples/start-here/first-eval.console?raw';
+# Start here
 
 This page gets you from **nothing installed** to a setup where you can type a
 Nix expression and see what it evaluates to. Every step ends with a command
@@ -35,13 +29,11 @@ flowchart TD
     D --> E[First evaluation]
 ```
 
-<Tabs>
-<TabItem label="A: Try NixOS">
+{{#tabs }}
+{{#tab name="A: Try NixOS" }}
 
 The safest way to try NixOS on a desktop is a **virtual machine (VM)**. Nothing
 on your computer changes, and you can delete it at any time.
-
-<Steps>
 
 1. Download the **Graphical ISO image** from
    [nixos.org/download](%%nixos-download-iso%%).
@@ -63,21 +55,18 @@ on your computer changes, and you can delete it at any time.
    You should see a version number followed by a release name, for example
    `%%nixos-release%%.…`. That proves you are on NixOS.
 
-</Steps>
+> [!NOTE]
+> Ready to install on real hardware? The same ISO works from a USB stick. See
+> [Booting from a USB flash drive](%%nixos-manual-boot-usb%%).
 
-<Aside>
-Ready to install on real hardware? The same ISO works from a USB stick. See
-[Booting from a USB flash drive](%%nixos-manual-boot-usb%%).
-</Aside>
-
-</TabItem>
-<TabItem label="B: Nix on my current OS">
+{{#endtab }}
+{{#tab name="B: Nix on my current OS" }}
 
 Nix installs next to your existing system. Your distribution and apps keep
 working as before.
 
-<Tabs>
-<TabItem label="Linux">
+{{#tabs }}
+{{#tab name="Linux" }}
 
 Recommended multi-user install (systemd, SELinux disabled, and `sudo` access):
 
@@ -85,8 +74,8 @@ Recommended multi-user install (systemd, SELinux disabled, and `sudo` access):
 %%nix-install-cmd-linux%%
 ```
 
-</TabItem>
-<TabItem label="macOS">
+{{#endtab }}
+{{#tab name="macOS" }}
 
 Requires macOS %%nix-install-macos-min%% or newer. In Terminal:
 
@@ -94,8 +83,8 @@ Requires macOS %%nix-install-macos-min%% or newer. In Terminal:
 %%nix-install-cmd-macos%%
 ```
 
-</TabItem>
-<TabItem label="Windows">
+{{#endtab }}
+{{#tab name="Windows" }}
 
 Use WSL2 with systemd enabled, then run the Linux command inside it:
 
@@ -106,8 +95,8 @@ Use WSL2 with systemd enabled, then run the Linux command inside it:
 Want full NixOS on Windows instead? See
 [NixOS-WSL](%%nixos-wsl%%).
 
-</TabItem>
-</Tabs>
+{{#endtab }}
+{{#endtabs }}
 
 Then **close and reopen your terminal** so it picks up Nix, and run:
 
@@ -121,8 +110,8 @@ Commands, options, and other platforms are listed on
 [nixos.org/download](%%nixos-download%%). To remove Nix later, see
 [Uninstalling Nix](%%nix-manual-uninstall%%).
 
-</TabItem>
-<TabItem label="C: I already run NixOS">
+{{#endtab }}
+{{#tab name="C: I already run NixOS" }}
 
 Check your version:
 
@@ -133,8 +122,8 @@ nixos-version
 Your whole system is described by files in `/etc/nixos/`. The main one is
 `/etc/nixos/configuration.nix`. You will change it in the next step.
 
-</TabItem>
-</Tabs>
+{{#endtab }}
+{{#endtabs }}
 
 ## Enable the modern commands
 
@@ -149,8 +138,8 @@ Nix has two sets of commands:
 Most current guides and videos, including this site, use the modern commands.
 Turn them on once:
 
-<Tabs>
-<TabItem label="Nix on Linux / macOS / WSL">
+{{#tabs }}
+{{#tab name="Nix on Linux / macOS / WSL" }}
 
 Add this line to `~/.config/nix/nix.conf` (create the file if it does not
 exist):
@@ -159,8 +148,8 @@ exist):
 experimental-features = nix-command flakes
 ```
 
-</TabItem>
-<TabItem label="NixOS">
+{{#endtab }}
+{{#tab name="NixOS" }}
 
 Add this line inside the `{ … }` of `/etc/nixos/configuration.nix`:
 
@@ -174,8 +163,8 @@ Then apply it:
 sudo nixos-rebuild switch
 ```
 
-</TabItem>
-</Tabs>
+{{#endtab }}
+{{#endtabs }}
 
 **Verify it:**
 
@@ -198,7 +187,11 @@ computes its value. Two ways to see that happen:
 **One-shot**, with `nix eval`. The second command is the classic equivalent,
 which you will meet in older guides. It works even without the previous step:
 
-<Code code={firstEval} lang="console" title="examples/start-here/first-eval.console" />
+`examples/start-here/first-eval.console`:
+
+```console
+{{#include ../examples/start-here/first-eval.console}}
+```
 
 `[exit 0]` is not printed by Nix: it is the command's exit code (0 means
 success), shown because every example on this site is checked against it.
@@ -222,10 +215,10 @@ for **seeing what Nix sees** instead of guessing.
 ## Next
 
 This page and the next two are the **foundations**, the same for everyone.
-After them, you pick a track: [NixOS](/nixos/) or
-[Nix on another distro / WSL](/other-distro/).
+After them, you pick a track: [NixOS](nixos/index.md) or
+[Nix on another distro / WSL](other-distro/index.md).
 
-- [Seeing what Nix sees](/seeing-what-nix-sees/): the commands that show you
+- [Seeing what Nix sees](seeing-what-nix-sees.md): the commands that show you
   what any Nix code evaluates to.
-- [How examples are verified](/about/verified-examples/): try your first
+- [How examples are verified](about/verified-examples.md): try your first
   real example file.

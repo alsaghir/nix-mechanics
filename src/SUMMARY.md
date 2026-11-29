@@ -1,0 +1,31 @@
+# Summary
+
+[Nix Mechanics](index.md)
+
+# Foundations
+
+- [Start here](start-here.md)
+- [Seeing what Nix sees](seeing-what-nix-sees.md)
+- [Reading errors and tracing](reading-errors.md)
+
+# Nix on another distro / WSL
+
+- [Overview](other-distro/index.md)
+- [Your first flake](other-distro/first-flake.md)
+- [Dev shells with direnv](other-distro/dev-shells.md)
+
+# NixOS
+
+- [Overview](nixos/index.md)
+- [Your system as a flake](nixos/system-as-a-flake.md)
+- [Changing your system, and undoing it](nixos/changing-your-system.md)
+
+# Concepts
+
+- [Flake inputs](concepts/flake-inputs.md)
+- [Derivations](concepts/derivations.md)
+- [Packages with mkDerivation](concepts/mkderivation.md)
+
+# About
+
+- [How examples are verified](about/verified-examples.md)

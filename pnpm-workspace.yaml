@@ -1,2 +1,0 @@
-minimumReleaseAgeExclude:
-  - '@astrojs/starlight@0.42.11'

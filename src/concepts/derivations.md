@@ -1,12 +1,4 @@
----
-title: Derivations
-description: What a derivation is, how Nix turns your code into a build recipe, and how to see that recipe before anything is built.
----
-
-import { Aside, Code } from '@astrojs/starlight/components';
-import flake from '../../../../examples/derivations/flake.nix?raw';
-import flakeConsole from '../../../../examples/derivations/flake.console?raw';
-import explore from '../../../../examples/derivations/explore.repl?raw';
+# Derivations
 
 Every package in Nix is a **derivation**: a build recipe. So is your whole
 NixOS system. Nix handles a derivation in two steps:
@@ -18,9 +10,9 @@ NixOS system. Nix handles a derivation in two steps:
 The first step builds nothing, so you can check what will be built, and
 where, before waiting for a build.
 
-This page uses [`nix eval`](/seeing-what-nix-sees/) and a flake like the one
-in [Your first flake](/other-distro/first-flake/), with Nixpkgs as an
-[input](/concepts/flake-inputs/).
+This page uses [`nix eval`](../seeing-what-nix-sees.md) and a flake like the one
+in [Your first flake](../other-distro/first-flake.md), with Nixpkgs as an
+[input](flake-inputs.md).
 
 ## The example
 
@@ -28,7 +20,11 @@ Packages in Nixpkgs use helpers built on top of it, but underneath is the
 built-in `derivation` function. This flake calls it directly, for one
 package:
 
-<Code code={flake} lang="nix" title="examples/derivations/flake.nix" />
+`examples/derivations/flake.nix`:
+
+```nix
+{{#include ../../examples/derivations/flake.nix}}
+```
 
 - `name` becomes the end of the store path.
 - `system` is the platform that can build it.
@@ -40,27 +36,34 @@ package:
 
 ### Where `derivation` comes from
 
-`derivation` is a [built-in](/seeing-what-nix-sees/#finding-what-exists):
+`derivation` is a [built-in](../seeing-what-nix-sees.md#finding-what-exists):
 part of the Nix language, so the flake uses it without importing anything.
 It is one of the few built-ins you can call without the `builtins.` prefix.
 To check this yourself, and read its documentation, start `nix repl`:
 
-<Code code={explore} lang="console" title="examples/derivations/explore.repl" />
+`examples/derivations/explore.repl`:
+
+```console
+{{#include ../../examples/derivations/explore.repl}}
+```
 
 - `builtins ? derivation` is `true`: it is a built-in.
 - `:doc` says what it takes and returns, and points to `stdenv.mkDerivation`
   for real packages. Its links go to an older version of the Nix manual; the
   current page is [Derivations](%%nix-manual-derivations%%).
 
-<Aside>
-`builtins.derivation == derivation` is `false`, although both are the same
-function: `==` [doesn't compare functions](%%nix-manual-equality%%), it
-gives `false` for them. Use `builtins ? derivation` instead.
-</Aside>
+> [!NOTE]
+> `builtins.derivation == derivation` is `false`, although both are the same
+> function: `==` [doesn't compare functions](%%nix-manual-equality%%), it
+> gives `false` for them. Use `builtins ? derivation` instead.
 
 ## Step 1: evaluate, and see the recipe
 
-<Code code={flakeConsole} lang="console" title="examples/derivations/flake.console" />
+`examples/derivations/flake.console`:
+
+```console
+{{#include ../../examples/derivations/flake.console}}
+```
 
 - The package prints as `«derivation …drv»`. Evaluating it wrote the recipe
   into the store, and `nix path-info` shows that it is there.
@@ -87,7 +90,7 @@ $ nix build
 $ cat result
 Hello
 $ readlink result
-/nix/store/5va5mypilqvma9z56afzbr00ax8hg0w4-greeting
+/nix/store/iyqzlpnq4hg4vaaf4m2m92mmkbmm6879-greeting
 ```
 
 `nix build` downloads bash, the recipe's input, from the binary cache if it
@@ -95,11 +98,10 @@ isn't in your store yet, then runs the builder. `result` is a link to the
 output path that step 1 printed.
 Running `nix build` again does nothing, because that path already exists.
 
-<Aside>
-  When something fails, run `nix eval .#default.drvPath` first. If it fails,
-  the problem is in your Nix code: see [Reading errors](/reading-errors/). If
-  it works, your code is fine and the problem is in the build itself.
-</Aside>
+> [!NOTE]
+> When something fails, run `nix eval .#default.drvPath` first. If it fails,
+> the problem is in your Nix code: see [Reading errors](../reading-errors.md). If
+> it works, your code is fine and the problem is in the build itself.
 
 ## Cheat sheet
 
@@ -121,5 +123,5 @@ build it              nix build .#PKG             (link: ./result)
 
 ## Next
 
-- [Packages with mkDerivation](/concepts/mkderivation/): how Nixpkgs builds
+- [Packages with mkDerivation](mkderivation.md): how Nixpkgs builds
   real packages on top of `derivation`.

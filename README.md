@@ -1,14 +1,25 @@
 # Nix Mechanics
 
-How Nix and NixOS actually work, explained for beginners. Built with Starlight and Mermaid.
+How Nix and NixOS actually work, explained for beginners. Built with [mdBook](https://github.com/rust-lang/mdBook).
 
 ## Develop
 
 ```sh
 direnv allow     # or: nix develop
-pnpm install
-pnpm dev
+mdbook serve     # http://localhost:3000, rebuilds on save
+nix build        # the site, as published, in ./result
 ```
+
+Pages are Markdown files in `src/`; `src/SUMMARY.md` is the sidebar. The
+build (part of `nix flake check`) fails on an unknown `%%key%%`, a missing
+`{{#include}}`, or a broken internal link or `#anchor`.
+
+Plugins: [mdbook-mermaid](https://github.com/badboy/mdbook-mermaid) for
+```` ```mermaid ```` diagrams, `mdbook-tabs` from
+[mdbook-plugins](https://github.com/RustForWeb/mdbook-plugins) for
+`{{#tabs }}`. Their JS and CSS are generated (`book-assets`, run by the dev
+shell), not committed. Callouts use GitHub syntax (`> [!NOTE]`,
+`> [!WARNING]`), built into mdBook.
 
 ## Examples
 
@@ -16,7 +27,8 @@ Every Nix snippet shown on the site lives in `examples/`. Each `NAME.nix` has
 expectations next to it: `NAME.expected.nix` (the value it must evaluate to),
 or one or both of `NAME.expected-error` / `NAME.expected-trace` (lines its
 error output must contain in order, without / with `--show-trace`).
-Pages import the files with `?raw`, so the shown code is the tested code.
+Pages show them with `{{#include ../examples/...}}`, so the shown code is
+the tested code.
 
 Transcripts replay real sessions in a temporary copy of the file's folder
 (its path is printed as `/home/you/example`), ignoring your `nix.conf`, with
@@ -58,9 +70,10 @@ New files must be `git add`ed before `nix flake check` can see them.
 ## Links and changing values
 
 All external links and values that change over time (versions, install
-commands, ...) live in `src/data/refs.mjs`. Pages reference them as `%%key%%`
-in prose, code blocks, link URLs (`[text](%%key%%)`), and JSX string props.
-An unknown key fails the build.
+commands, ...) live in `nix/refs.nix`. Pages reference them as `%%key%%`
+in prose, code blocks and link URLs (`[text](%%key%%)`);
+`nix/refs-preprocessor.nix` replaces them before `{{#include}}` runs, so
+example files are shown as they are. An unknown key fails the build.
 
 ## License
 

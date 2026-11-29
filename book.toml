@@ -1,0 +1,21 @@
+[book]
+title = "Nix Mechanics"
+description = "How Nix and NixOS actually work, explained for desktop users. Every example is verifiable."
+language = "en"
+
+# Runs before mdBook's own {{#include}} handling ("links"), so included
+# example files are shown exactly as they are tested.
+[preprocessor.refs]
+command = "mdbook-refs"
+before = ["links"]
+
+[preprocessor.tabs]
+
+[preprocessor.mermaid]
+command = "mdbook-mermaid"
+
+[output.html]
+# The assets are written by `mdbook-mermaid install` and `mdbook-tabs install`
+# (see flake.nix), so they always match the plugin versions.
+additional-css = ["theme/tabs.css"]
+additional-js = ["mermaid.min.js", "mermaid-init.js", "theme/tabs.js"]

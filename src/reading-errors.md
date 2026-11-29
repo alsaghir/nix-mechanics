@@ -1,36 +1,29 @@
----
-title: Reading errors and tracing
-description: How to read a Nix error, get the full trace, print values while evaluating, and stop inside a failing evaluation.
----
-
-import { Aside, Code } from '@astrojs/starlight/components';
-import greetAll from '../../../examples/errors/greet-all.nix?raw';
-import greetAllError from '../../../examples/errors/greet-all.expected-error?raw';
-import greetAllTrace from '../../../examples/errors/greet-all.expected-trace?raw';
-import lazyErrors from '../../../examples/errors/lazy-errors.repl?raw';
-import exitCodes from '../../../examples/errors/exit-codes.console?raw';
-import flake from '../../../examples/errors/flake.nix?raw';
-import flakeError from '../../../examples/errors/flake.console?raw';
-import trace from '../../../examples/errors/trace.repl?raw';
-import ownErrors from '../../../examples/errors/own-errors.repl?raw';
-import debuggerSession from '../../../examples/errors/debugger.repl?raw';
+# Reading errors and tracing
 
 A Nix error is evidence, not noise: it says **what** failed, **where**, and
 **how evaluation got there**. This page shows how to read it, how to get more
 of it, and how to look inside a failing evaluation instead of guessing.
 
-The commands are the ones from [Seeing what Nix sees](/seeing-what-nix-sees/).
+The commands are the ones from [Seeing what Nix sees](seeing-what-nix-sees.md).
 
 ## Reading an error
 
 This file greets two users, but only one exists:
 
-<Code code={greetAll} lang="nix" title="examples/errors/greet-all.nix" />
+`examples/errors/greet-all.nix`:
+
+```nix
+{{#include ../examples/errors/greet-all.nix}}
+```
 
 `nix eval --file greet-all.nix` fails, and its error output contains these
 lines, in this order:
 
-<Code code={greetAllError} lang="text" title="examples/errors/greet-all.expected-error" />
+`examples/errors/greet-all.expected-error`:
+
+```plaintext
+{{#include ../examples/errors/greet-all.expected-error}}
+```
 
 Read it from the **bottom up**:
 
@@ -52,7 +45,11 @@ nix eval --show-trace --file greet-all.nix
 Now the output also names the functions that were called, `greetAll` and
 `greet`, which is usually what you need to find the line to fix:
 
-<Code code={greetAllTrace} lang="text" title="examples/errors/greet-all.expected-trace" />
+`examples/errors/greet-all.expected-trace`:
+
+```plaintext
+{{#include ../examples/errors/greet-all.expected-trace}}
+```
 
 When Nix leaves steps out, it says so:
 `(stack trace truncated; use '--show-trace' to show the full, detailed trace)`.
@@ -65,9 +62,17 @@ Full reference: [`show-trace`](%%nix-manual-show-trace%%).
 Your own code will usually be in a flake. Put this `flake.nix` next to
 `greet-all.nix`; its `greetings` output is the failing value:
 
-<Code code={flake} lang="nix" title="examples/errors/flake.nix" />
+`examples/errors/flake.nix`:
 
-<Code code={flakeError} lang="console" title="examples/errors/flake.console" />
+```nix
+{{#include ../examples/errors/flake.nix}}
+```
+
+`examples/errors/flake.console`:
+
+```console
+{{#include ../examples/errors/flake.console}}
+```
 
 The error reads the same way, with two differences:
 
@@ -84,7 +89,11 @@ The hash in the path depends on the folder's content, so yours differs.
 Nix is lazy: a value that fails is only a problem when something uses it.
 Here one list element throws an error, yet most things still work:
 
-<Code code={lazyErrors} lang="console" title="examples/errors/lazy-errors.repl" />
+`examples/errors/lazy-errors.repl`:
+
+```console
+{{#include ../examples/errors/lazy-errors.repl}}
+```
 
 - `builtins.length` and `builtins.elemAt greetings 0` succeed because they
   never look at the failing element.
@@ -92,21 +101,28 @@ Here one list element throws an error, yet most things still work:
   failing, even with `:p`.
 - `builtins.deepSeq` evaluates everything, so the error surfaces.
 
-<Aside type="caution">
-  `nix eval` prints values the same way: an error inside the result shows as
-  `«error: ...»` and the command still **succeeds** (exit code 0). Don't
-  rely on "no error message" to mean "no error". `nix eval --json` fails
-  instead, because it must evaluate everything.
-</Aside>
+> [!WARNING]
+> `nix eval` prints values the same way: an error inside the result shows as
+> `«error: ...»` and the command still **succeeds** (exit code 0). Don't
+> rely on "no error message" to mean "no error". `nix eval --json` fails
+> instead, because it must evaluate everything.
 
-<Code code={exitCodes} lang="console" title="examples/errors/exit-codes.console" />
+`examples/errors/exit-codes.console`:
+
+```console
+{{#include ../examples/errors/exit-codes.console}}
+```
 
 ## Printing values while evaluating: `builtins.trace`
 
 `builtins.trace message value` prints `trace: message` and returns `value`
 unchanged, so you can wrap any expression with it:
 
-<Code code={trace} lang="console" title="examples/errors/trace.repl" />
+`examples/errors/trace.repl`:
+
+```console
+{{#include ../examples/errors/trace.repl}}
+```
 
 - A trace only prints when its value is **used**: defining `x` printed
   nothing, and the second `x` printed nothing because the value was already
@@ -122,7 +138,11 @@ Full reference: [`builtins.trace`](%%nix-manual-builtin-trace%%),
 When your code knows a value is wrong, say so. `throw` fails with your
 message; `assert` fails when a condition is false:
 
-<Code code={ownErrors} lang="console" title="examples/errors/own-errors.repl" />
+`examples/errors/own-errors.repl`:
+
+```console
+{{#include ../examples/errors/own-errors.repl}}
+```
 
 A plain `assert` only shows the condition, rewritten into internal names
 like `__lessThan`. Use `assert condition || throw "message";` to get a readable
@@ -135,7 +155,11 @@ Full reference: [`throw`](%%nix-manual-builtin-throw%%).
 With `--debugger`, Nix stops where the error happens and opens a REPL **in
 that place**, so you can look at the variables the failing code saw:
 
-<Code code={debuggerSession} lang="console" title="examples/errors/debugger.repl" />
+`examples/errors/debugger.repl`:
+
+```console
+{{#include ../examples/errors/debugger.repl}}
+```
 
 - `:env` lists the variables in scope, innermost first: `user` (the function
   argument), then the REPL's own variables, then the built-ins.
@@ -182,7 +206,7 @@ breakpoint          builtins.break value  (with --debugger)
 
 That completes the foundations. From here, pick the track for your setup:
 
-- [NixOS](/nixos/): your whole system is configured with Nix (path A or C
-  in [Start here](/start-here/#pick-your-path)).
-- [Nix on another distro / WSL](/other-distro/): Nix next to your existing
+- [NixOS](nixos/index.md): your whole system is configured with Nix (path A or C
+  in [Start here](start-here.md#pick-your-path)).
+- [Nix on another distro / WSL](other-distro/index.md): Nix next to your existing
   system (path B).

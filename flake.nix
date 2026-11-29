@@ -4,40 +4,51 @@
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
 
   outputs =
-    { nixpkgs, ... }:
+    { self, nixpkgs }:
     let
       # The only system the examples are run and checked on.
       system = "x86_64-linux";
       pkgs = nixpkgs.legacyPackages.${system};
+      book = import ./nix/book.nix {
+        inherit pkgs;
+        refs = import ./nix/refs.nix;
+      };
     in
     {
       formatter.${system} = pkgs.nixfmt-tree;
 
-      checks.${system} = import ./nix/check-examples.nix {
-        inherit pkgs nixpkgs;
-        lockFile = ./flake.lock;
-        root = ./examples;
-      };
+      packages.${system}.default = book.site;
+
+      checks.${system} =
+        import ./nix/check-examples.nix {
+          inherit pkgs nixpkgs;
+          lockFile = ./flake.lock;
+          root = ./examples;
+        }
+        // {
+          book = self.packages.${system}.default;
+        };
 
       devShells.${system} = {
         default = pkgs.mkShell {
           name = "nix-mechanics-devshell";
+          inherit (book) env;
 
-          packages = with pkgs; [
-            nodejs_26
-            pnpm
-            git
-            curl
-            jq
-            (import ./nix/transcript.nix {
-              inherit pkgs nixpkgs;
-              lockFile = ./flake.lock;
-            })
-          ];
+          packages =
+            book.tools
+            ++ (with pkgs; [
+              git
+              curl
+              jq
+              (import ./nix/transcript.nix {
+                inherit pkgs nixpkgs;
+                lockFile = ./flake.lock;
+              })
+            ]);
 
           shellHook = ''
-            export PATH="$PWD/node_modules/.bin:$PATH"
-            echo "✅ Nix Mechanics dev shell ready (node $(node --version))" >&2
+            book-assets
+            echo "✅ Nix Mechanics dev shell ready ($(mdbook --version))" >&2
           '';
         };
       };

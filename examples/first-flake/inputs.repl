@@ -3,10 +3,10 @@ Added 9 variables.
 _type, inputs, lastModified, lastModifiedDate, narHash, outPath, outputs, packages, sourceInfo
 
 nix-repl> inputs.nixpkgs.rev
-"d4f25a3e562008648d45bcf2d70bcc7422cad84e"
+"78cc855faf4382e44b781c23bf9f456b924ef0e2"
 
 nix-repl> inputs.nixpkgs.outPath
-"/nix/store/yxkqzvl5bf7knrh55lbl5xjxksq6ydmp-source"
+"/nix/store/m3jlxd4kwnzrz3jhkgrb5s64bfvmzjxz-source"
 
 nix-repl> builtins.attrNames inputs.nixpkgs
 [
@@ -30,7 +30,7 @@ nix-repl> builtins.attrNames inputs.nixpkgs
 ]
 
 nix-repl> inputs.nixpkgs.legacyPackages.x86_64-linux.hello
-«derivation /nix/store/0mvzg2dqivqc8ndvy2dxsh1zx9385ysn-hello-2.12.3.drv»
+«derivation /nix/store/akl8fc0p7s3pyvsv6v3wzzj3kq3wawx4-hello-2.12.3.drv»
 
 nix-repl> builtins.pathExists "${inputs.nixpkgs}/pkgs/by-name/he/hello/package.nix"
 true

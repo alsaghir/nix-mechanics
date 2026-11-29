@@ -3,7 +3,7 @@ use flake
 [exit 0]
 
 $ nix flake show
-path:/home/you/example?lastModified=1&narHash=sha256-hHg3fJbfg29MHKBl7631MPKkjye0hRzjK9YcohoacQk%3D
+path:/home/you/example?lastModified=1&narHash=sha256-g2JbuLyd0k4x1rEVbovbKFBqVJPY6VBaQwVBohJi6S8%3D
 └───devShells
     └───x86_64-linux
         └───default: development environment 'nix-shell'

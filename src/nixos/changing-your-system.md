@@ -1,15 +1,6 @@
----
-title: Changing your system, and undoing it
-description: What nixos-rebuild does with your flake, how to check a change before applying it, and how generations make every change reversible.
----
+# Changing your system, and undoing it
 
-import { Aside, Code } from '@astrojs/starlight/components';
-import configuration from '../../../../examples/system-flake/configuration.nix?raw';
-import changeConsole from '../../../../examples/system-flake/change.console?raw';
-import generations from '../../../../examples/generations/generations.console?raw';
-import modern from '../../../../examples/generations/modern.console?raw';
-
-This page assumes [Your system as a flake](/nixos/system-as-a-flake/):
+This page assumes [Your system as a flake](system-as-a-flake.md):
 `/etc/nixos` holds `flake.nix` next to `configuration.nix`.
 
 On NixOS you don't change the system by hand. You edit the files in
@@ -30,14 +21,22 @@ The file the installer generates contains commented-out suggestions, such as
 `# programs.firefox.enable = true;`. Removing the `#` is a change. The
 example configuration from the previous page has it:
 
-<Code code={configuration} lang="nix" title="examples/system-flake/configuration.nix" />
+`examples/system-flake/configuration.nix`:
+
+```nix
+{{#include ../../examples/system-flake/configuration.nix}}
+```
 
 ## 2. Check before you apply
 
 Ask Nix for the value the option will have. This doesn't build or change
 anything:
 
-<Code code={changeConsole} lang="console" title="examples/system-flake/change.console" />
+`examples/system-flake/change.console`:
+
+```console
+{{#include ../../examples/system-flake/change.console}}
+```
 
 - `config.programs.firefox.enable` is the final value of that option, after
   NixOS has combined all its modules with your file. Any option works the
@@ -46,7 +45,7 @@ anything:
 - `sed` then puts a typo in the file, `enabled`, as an editing mistake
   would. NixOS rejects options that don't exist, names the file, and
   suggests the right name. Read it from the bottom, as in
-  [Reading errors](/reading-errors/).
+  [Reading errors](../reading-errors.md).
 - The file is named by its copy in `/nix/store`: Nix copies a flake there
   before it evaluates it. The part after `-source/` is the path inside your
   flake, here `/etc/nixos/configuration.nix`.
@@ -95,7 +94,11 @@ The transcript below runs the same `nix-env` commands on a profile in a
 scratch folder. Two small files stand in for the systems `nixos-rebuild`
 would build:
 
-<Code code={generations} lang="console" title="examples/generations/generations.console" />
+`examples/generations/generations.console`:
+
+```console
+{{#include ../../examples/generations/generations.console}}
+```
 
 - `--set` adds the next generation and points the profile at it. This is step
   2 of `switch`.
@@ -111,7 +114,11 @@ would build:
 modern commands work on the same profile. The same steps, in a new scratch
 folder:
 
-<Code code={modern} lang="console" title="examples/generations/modern.console" />
+`examples/generations/modern.console`:
+
+```console
+{{#include ../../examples/generations/modern.console}}
+```
 
 | Step | `nix-env` / `nix-store` | Modern command |
 | --- | --- | --- |
@@ -127,12 +134,11 @@ More: [`nix profile rollback`](%%nix-manual-profile-rollback%%),
 [`nix profile wipe-history`](%%nix-manual-profile-wipe-history%%),
 [`nix store gc`](%%nix-manual-store-gc%%).
 
-<Aside type="caution">
-  Trying this in a scratch folder is safe: it adds two small files to your
-  store. Don't add or delete generations of `/nix/var/nix/profiles/system`
-  yourself, with either set of commands; `nixos-rebuild` and
-  `nix-collect-garbage` do that and also update the boot menu.
-</Aside>
+> [!WARNING]
+> Trying this in a scratch folder is safe: it adds two small files to your
+> store. Don't add or delete generations of `/nix/var/nix/profiles/system`
+> yourself, with either set of commands; `nixos-rebuild` and
+> `nix-collect-garbage` do that and also update the boot menu.
 
 More on profiles: [Profiles](%%nix-manual-profiles%%),
 [`nix-env --rollback`](%%nix-manual-env-rollback%%).
@@ -150,12 +156,11 @@ activates that generation, like step 3. The boot menu (GRUB or systemd-boot)
 lists previous generations too. Details:
 [Rolling back](%%nixos-manual-rollback%%).
 
-<Aside type="caution">
-  Rolling back doesn't change the files in `/etc/nixos`. Your edit is still
-  there, and the next `switch` applies it again. Fix or remove the edit
-  too. Rolling back also doesn't touch your files in `/home`: a generation is
-  the system, not your data.
-</Aside>
+> [!WARNING]
+> Rolling back doesn't change the files in `/etc/nixos`. Your edit is still
+> there, and the next `switch` applies it again. Fix or remove the edit
+> too. Rolling back also doesn't touch your files in `/home`: a generation is
+> the system, not your data.
 
 ## Cleaning up
 
@@ -191,4 +196,4 @@ clean up               sudo nix-collect-garbage -d    (no rollback to deleted on
 
 ## Next in this track
 
-That's the NixOS track so far. Back to the [track overview](/nixos/).
+That's the NixOS track so far. Back to the [track overview](index.md).

@@ -1,15 +1,6 @@
----
-title: Packages with mkDerivation
-description: How Nixpkgs builds a package with stdenv.mkDerivation, what its phases do, and how to see them in the build log.
----
+# Packages with mkDerivation
 
-import { Aside, Code } from '@astrojs/starlight/components';
-import flake from '../../../../examples/mkderivation/flake.nix?raw';
-import greet from '../../../../examples/mkderivation/src/greet.c?raw';
-import flakeConsole from '../../../../examples/mkderivation/flake.console?raw';
-import explore from '../../../../examples/mkderivation/explore.repl?raw';
-
-A raw [derivation](/concepts/derivations/) runs one program in an empty
+A raw [derivation](derivations.md) runs one program in an empty
 environment: no compiler, no `PATH`, nothing you didn't pass in. Packages in
 Nixpkgs use `stdenv.mkDerivation` instead. `stdenv` (the standard
 environment) brings a C compiler, `make`, coreutils and a build script that
@@ -20,11 +11,19 @@ runs the usual steps for you, in a fixed order called **phases**.
 A C program, built and installed by hand-written phases. In a new folder,
 save this as `src/greet.c`:
 
-<Code code={greet} lang="c" title="examples/mkderivation/src/greet.c" />
+`examples/mkderivation/src/greet.c`:
+
+```c
+{{#include ../../examples/mkderivation/src/greet.c}}
+```
 
 and this as `flake.nix`:
 
-<Code code={flake} lang="nix" title="examples/mkderivation/flake.nix" />
+`examples/mkderivation/flake.nix`:
+
+```nix
+{{#include ../../examples/mkderivation/flake.nix}}
+```
 
 - `pname` and `version` give the name, `greet-1.0`.
 - `src` is the source: here the `src` folder. Nix copies it to the store, so
@@ -41,12 +40,16 @@ and this as `flake.nix`:
 
 Unlike `derivation`, `mkDerivation` is not part of the Nix language. It is
 Nix code in Nixpkgs, so a flake needs the `nixpkgs`
-[input](/concepts/flake-inputs/) to use it. Its full path is
+[input](flake-inputs.md) to use it. Its full path is
 `nixpkgs.legacyPackages.x86_64-linux.stdenv.mkDerivation`: Nixpkgs packages
 are under `legacyPackages.SYSTEM`, and `stdenv` is one of them. In
 `nix repl`, from the folder with the example:
 
-<Code code={explore} lang="console" title="examples/mkderivation/explore.repl" />
+`examples/mkderivation/explore.repl`:
+
+```console
+{{#include ../../examples/mkderivation/explore.repl}}
+```
 
 - `builtins ? mkDerivation` is `false`: not a built-in.
 - `:doc` names the file and line that define it,
@@ -56,7 +59,11 @@ are under `legacyPackages.SYSTEM`, and `stdenv` is one of them. In
 
 ## Step 1: evaluate
 
-<Code code={flakeConsole} lang="console" title="examples/mkderivation/flake.console" />
+`examples/mkderivation/flake.console`:
+
+```console
+{{#include ../../examples/mkderivation/flake.console}}
+```
 
 - `mkDerivation` returns a derivation, just like `derivation` does. Its
   output path is known before building, as before.
@@ -95,7 +102,7 @@ $ nix build
 $ ./result/bin/greet
 Hello from greet
 $ readlink result
-/nix/store/rlc32bc85p84ncbkazf9xqfs5sfc6pwr-greet-1.0
+/nix/store/rkz6dwbr1x5bbqip6dn21azqnxyya18a-greet-1.0
 $ nix run
 Hello from greet
 $ nix log .#default | grep 'Running phase'
@@ -116,11 +123,10 @@ Running phase: fixupPhase
   `updateAutotoolsGnuConfigScriptsPhase` is an extra phase `stdenv` adds on
   Linux; it did nothing here.
 
-<Aside>
-  The full log also shows what each phase did, such as
-  `no configure script, doing nothing` and the stripping in `fixupPhase`.
-  Read it with `nix log .#default`.
-</Aside>
+> [!NOTE]
+> The full log also shows what each phase did, such as
+> `no configure script, doing nothing` and the stripping in `fixupPhase`.
+> Read it with `nix log .#default`.
 
 ## Cheat sheet
 
