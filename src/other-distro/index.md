@@ -24,3 +24,5 @@ All of them start from a `flake.nix`.
    create, inspect, check and run.
 2. [Dev shells with direnv](dev-shells.md): the tools a project
    needs, loaded when you enter its folder.
+3. [Your home with home-manager](home-manager.md): your packages,
+   dotfiles and program settings, with generations and rollback.

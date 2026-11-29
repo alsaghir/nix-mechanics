@@ -13,6 +13,7 @@
 - [Overview](other-distro/index.md)
 - [Your first flake](other-distro/first-flake.md)
 - [Dev shells with direnv](other-distro/dev-shells.md)
+- [Your home with home-manager](other-distro/home-manager.md)
 
 # NixOS
 

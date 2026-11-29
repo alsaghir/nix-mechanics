@@ -15,3 +15,7 @@ previous system, so every change can be undone.
    flake, with Nixpkgs pinned in `flake.lock`.
 2. [Changing your system, and undoing it](changing-your-system.md):
    edit, check, apply, roll back.
+
+Your own packages and dotfiles: [Your home with
+home-manager](../other-distro/home-manager.md#on-nixos), as a module of
+your system.

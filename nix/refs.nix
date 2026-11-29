@@ -12,6 +12,7 @@ let
   nixManual = "https://nix.dev/manual/nix/stable/";
   nixInstallScript = "https://nixos.org/nix/install";
   nixpkgsManual = "https://nixos.org/manual/nixpkgs/stable/";
+  hmManual = "https://nix-community.github.io/home-manager/";
 in
 {
   # This project
@@ -54,6 +55,7 @@ in
   nix-manual-flake = "${nixManual}command-ref/new-cli/nix3-flake.html";
   nix-manual-flake-references = "${nixManual}command-ref/new-cli/nix3-flake.html#flake-references";
   nix-manual-flake-format = "${nixManual}command-ref/new-cli/nix3-flake.html#flake-format";
+  nix-manual-flake-inputs = "${nixManual}command-ref/new-cli/nix3-flake.html#flake-inputs";
   nix-manual-flake-lock-files = "${nixManual}command-ref/new-cli/nix3-flake.html#lock-files";
   nix-manual-installables = "${nixManual}command-ref/new-cli/nix.html#installables";
   nix-manual-run = "${nixManual}command-ref/new-cli/nix3-run.html";
@@ -90,6 +92,15 @@ in
   nixpkgs-source-make-derivation = "https://github.com/NixOS/nixpkgs/blob/master/pkgs/stdenv/generic/make-derivation.nix";
   nixpkgs-source-setup-sh = "https://github.com/NixOS/nixpkgs/blob/master/pkgs/stdenv/generic/setup.sh";
   nixpkgs-source-customisation = "https://github.com/NixOS/nixpkgs/blob/master/lib/customisation.nix";
+
+  # home-manager
+  hm-repo = "https://github.com/nix-community/home-manager";
+  hm-manual-standalone = "${hmManual}nix-flakes/standalone.html";
+  hm-manual-nixos-module = "${hmManual}nix-flakes/nixos.html";
+  hm-manual-rollbacks = "${hmManual}usage/rollbacks.html";
+  hm-manual-collisions = "${hmManual}usage/dotfiles.html#sec-usage-dotfiles-collisions";
+  hm-manual-state-version = "${hmManual}usage/upgrading.html#sec-upgrade-release-state-version";
+  hm-options = "${hmManual}options.html";
 
   # Tools
   direnv = "https://direnv.net/";

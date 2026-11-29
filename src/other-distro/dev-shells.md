@@ -140,4 +140,5 @@ ignore its cache         .direnv/ in .gitignore
 
 ## Next in this track
 
-Back to the [track overview](index.md).
+[Your home with home-manager](home-manager.md): your packages, dotfiles and
+program settings, described in Nix.
