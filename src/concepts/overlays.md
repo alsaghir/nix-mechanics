@@ -108,13 +108,14 @@ your `configuration.nix`:
 If `/etc/nixos` is a git repository, `git add overlay.nix` first: a flake
 only sees tracked files.
 
-This was run by hand, on a copy of a [system flake](../nixos/system-as-a-flake.md)
-in `~/test`:
+Run by hand, on a [system flake](../nixos/system-as-a-flake.md).
+`nixos-rebuild test` activates the new system without adding a generation,
+so a reboot brings back the old one:
 
 ```console
-$ nix eval ~/test#nixosConfigurations.my-laptop.pkgs.hello.name
+$ nix eval /etc/nixos#nixosConfigurations.my-laptop.pkgs.hello.name
 "hello-hi-2.12.3"
-$ sudo nixos-rebuild test --flake ~/test#my-laptop
+$ sudo nixos-rebuild test --flake /etc/nixos#my-laptop
 …
 $ greet-twice
 Hello, world!

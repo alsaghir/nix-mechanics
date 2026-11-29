@@ -83,27 +83,28 @@ In `nix repl`, from the folder with the example:
 
 ## Step 2: switch
 
-This was run by hand, in a NixOS VM as user `someuser`, with `you` replaced
-by `someuser` in both files. A `~/.config/greeting` was there before, to
-show what home-manager does with files it didn't make:
+Set `home.username` and `home.homeDirectory` to yours first. The checks on
+this site can't switch a home, so this was run by hand. It starts with a
+`~/.config/greeting` you made yourself, to show what home-manager does with
+files it didn't make:
 
 ```console
 $ echo mine > ~/.config/greeting
 $ nix run home-manager -- switch --flake .
 …
-Existing file '/home/someuser/.config/greeting' would be clobbered
+Existing file '/home/you/.config/greeting' would be clobbered
 $ nix run home-manager -- switch -b backup --flake .
 …
-Existing file '/home/someuser/.config/greeting' is in the way of '/nix/store/05rp7bqabgc2ap99hph9q7zgmfzkifnv-home-manager-files/.config/greeting', will be moved to '/home/someuser/.config/greeting.backup'
+Existing file '/home/you/.config/greeting' is in the way of '/nix/store/05rp7bqabgc2ap99hph9q7zgmfzkifnv-home-manager-files/.config/greeting', will be moved to '/home/you/.config/greeting.backup'
 …
 $ cat ~/.config/greeting ~/.config/greeting.backup
 Hello from home-manager
 mine
 $ ls -l ~/.config/greeting
-lrwxrwxrwx … /home/someuser/.config/greeting -> /nix/store/05rp7bqabgc2ap99hph9q7zgmfzkifnv-home-manager-files/.config/greeting
+lrwxrwxrwx … /home/you/.config/greeting -> /nix/store/05rp7bqabgc2ap99hph9q7zgmfzkifnv-home-manager-files/.config/greeting
 $ which hello home-manager
-/home/someuser/.nix-profile/bin/hello
-/home/someuser/.nix-profile/bin/home-manager
+/home/you/.nix-profile/bin/hello
+/home/you/.nix-profile/bin/home-manager
 $ git config user.name
 Your Name
 ```
@@ -189,17 +190,17 @@ Your [system flake](../nixos/system-as-a-flake.md), with `home.nix` next to
 - `useUserPackages` installs your packages to
   `/etc/profiles/per-user/you` instead of `~/.nix-profile`.
 
-This was run by hand, on a copy of a system flake in `~/nm-hm`, for user
-`someuser`:
+Run by hand. `nixos-rebuild test` activates the new system without adding a
+generation, so a reboot brings back the old one:
 
 ```console
-$ sudo nixos-rebuild test --flake ~/nm-hm#my-laptop
+$ sudo nixos-rebuild test --flake /etc/nixos#my-laptop
 …
-the following new units were started: home-manager-someuser.service, …
+the following new units were started: home-manager-you.service, …
 $ cat ~/.config/greeting
 Hello from home-manager
 $ which hello
-/etc/profiles/per-user/someuser/bin/hello
+/etc/profiles/per-user/you/bin/hello
 ```
 
 - A systemd service per user, `home-manager-USER.service`, activates the
