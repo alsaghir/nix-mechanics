@@ -1,0 +1,42 @@
+nix-repl> :lf .
+Added 9 variables.
+_type, inputs, lastModified, lastModifiedDate, narHash, outPath, outputs, packages, sourceInfo
+
+nix-repl> pkgs = inputs.nixpkgs.legacyPackages.x86_64-linux
+
+nix-repl> pkgs.hello.stdenv.cc.name
+"gcc-wrapper-16.2.0"
+
+nix-repl> packages.x86_64-linux.hello-clang.outPath == pkgs.hello.outPath
+false
+
+nix-repl> pkgs.hello ? override
+true
+
+nix-repl> pkgs.hello ? overrideAttrs
+true
+
+nix-repl> plain = pkgs.stdenv.mkDerivation { name = "plain"; }
+
+nix-repl> plain ? override
+false
+
+nix-repl> plain ? overrideAttrs
+true
+
+nix-repl> (pkgs.hello.overrideAttrs { version = "2.12.2"; }).name
+evaluation warning: hello-2.12.3 was overridden with `version` but not `src` at <unknown file>:<unknown line>:<unknown column>.
+
+                    This is most likely not what you want. In order to properly change the version of a package, override
+                    both the `version` and `src` attributes:
+
+                    hello.overrideAttrs (oldAttrs: rec {
+                      version = "1.0.0";
+                      src = pkgs.fetchurl {
+                        url = "mirror://gnu/hello/hello-${version}.tar.gz";
+                        hash = "...";
+                      };
+                    })
+
+                    (To silence this warning, set `__intentionallyOverridingVersion = true` in your `overrideAttrs` call.)
+"hello-2.12.2"

@@ -1,0 +1,19 @@
+$ nix eval .#hello-clang.name
+"hello-2.12.3"
+[exit 0]
+
+$ nix eval .#hello-clang.stdenv.cc.name
+"clang-wrapper-21.1.8"
+[exit 0]
+
+$ nix eval .#hello-hi.name
+"hello-hi-2.12.3"
+[exit 0]
+
+$ nix eval .#hello-hi.postInstall
+"ln -s hello $out/bin/hi\n"
+[exit 0]
+
+$ nix eval .#hello-hi.doCheck
+true
+[exit 0]

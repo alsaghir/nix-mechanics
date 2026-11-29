@@ -170,3 +170,8 @@ keep the build folder   nix build --keep-failed   (root-owned; sudo to delete)
   also be given as a `--` option.
 - [Phases](%%nixpkgs-manual-stdenv-phases%%) and
   [`setup.sh`](%%nixpkgs-source-setup-sh%%), which defines `runPhase`.
+
+## Next
+
+- [Changing a package](overrides.md): adjust a Nixpkgs package with
+  `override` and `overrideAttrs` instead of writing your own.
