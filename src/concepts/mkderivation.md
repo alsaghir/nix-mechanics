@@ -152,3 +152,8 @@ run the tests            doCheck = true;
   [`make-derivation.nix`](%%nixpkgs-source-make-derivation%%) (the function)
   and [`setup.sh`](%%nixpkgs-source-setup-sh%%) (the default phases).
 - [`nix log`](%%nix-manual-log%%).
+
+## Next
+
+- [Debugging a build](debugging-builds.md): read a failed build, then run
+  its phases yourself.

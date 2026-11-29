@@ -44,6 +44,7 @@ in
   nix-manual-repl = "${nixManual}command-ref/new-cli/nix3-repl.html";
   nix-manual-instantiate = "${nixManual}command-ref/nix-instantiate.html";
   nix-manual-show-trace = "${nixManual}command-ref/conf-file.html#conf-show-trace";
+  nix-manual-keep-failed = "${nixManual}command-ref/conf-file.html#conf-keep-failed";
   nix-manual-builtins = "${nixManual}language/builtins.html";
   nix-manual-equality = "${nixManual}language/operators.html#equality";
   nix-manual-builtin-trace = "${nixManual}language/builtins.html#builtins-trace";
