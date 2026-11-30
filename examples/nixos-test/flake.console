@@ -1,0 +1,18 @@
+$ nix eval .#checks.x86_64-linux.web.name
+"vm-test-run-web"
+[exit 0]
+
+$ nix eval .#checks.x86_64-linux.web.nodes.server.services.nginx.enable
+true
+[exit 0]
+
+$ nix eval .#checks.x86_64-linux.web.nodes.client.networking.hostName
+"client"
+[exit 0]
+
+$ nix derivation show .#checks.x86_64-linux.web | jq -r '.derivations[].env.requiredSystemFeatures'
+kvm nixos-test
+[exit 0]
+
+$ nix flake check --no-build
+[exit 0]

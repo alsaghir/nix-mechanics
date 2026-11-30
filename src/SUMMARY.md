@@ -32,6 +32,7 @@
 - [Closures](concepts/closures.md)
 - [Infinite recursion](concepts/infinite-recursion.md)
 - [Testing Nix code](concepts/testing.md)
+- [Testing NixOS in VMs](concepts/nixos-tests.md)
 
 # About
 

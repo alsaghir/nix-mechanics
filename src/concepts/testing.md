@@ -134,4 +134,4 @@ only evaluate them              nix flake check --no-build
 
 ## Next
 
-Back to the [start](../index.md).
+- [Testing NixOS in VMs](nixos-tests.md): boot real NixOS machines and test them together.

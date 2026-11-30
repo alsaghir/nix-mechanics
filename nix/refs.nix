@@ -33,6 +33,10 @@ in
   nixos-manual-installing = "${nixosManual}#sec-installation-manual-installing";
   nixos-manual-writing-modules = "${nixosManual}#sec-writing-modules";
   nixos-manual-mkif = "${nixosManual}#sec-option-definitions-delaying-conditionals";
+  nixos-manual-tests = "${nixosManual}#sec-nixos-tests";
+  nixos-manual-writing-tests = "${nixosManual}#sec-writing-nixos-tests";
+  nixos-manual-test-machine-objects = "${nixosManual}#ssec-machine-objects";
+  nixos-manual-tests-interactive = "${nixosManual}#sec-running-nixos-tests-interactively";
   nixos-rebuild-manpage = "https://github.com/NixOS/nixpkgs/blob/master/pkgs/by-name/ni/nixos-rebuild-ng/nixos-rebuild.8.scd";
   nixos-rebuild-source = "https://github.com/NixOS/nixpkgs/tree/master/pkgs/by-name/ni/nixos-rebuild-ng/src/nixos_rebuild";
   nixos-wsl = "https://github.com/nix-community/NixOS-WSL";
@@ -50,6 +54,7 @@ in
   nix-manual-laziness = "${nixManual}language/evaluation.html#laziness";
   nix-manual-infinite-recursion = "${nixManual}language/evaluation.html#infinite-recursion";
   nix-manual-keep-failed = "${nixManual}command-ref/conf-file.html#conf-keep-failed";
+  nix-manual-system-features = "${nixManual}command-ref/conf-file.html#conf-system-features";
   nix-manual-builtins = "${nixManual}language/builtins.html";
   nix-manual-equality = "${nixManual}language/operators.html#equality";
   nix-manual-builtin-trace = "${nixManual}language/builtins.html#builtins-trace";
