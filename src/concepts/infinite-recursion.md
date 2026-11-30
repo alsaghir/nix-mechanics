@@ -187,4 +187,5 @@ file from Nixpkgs in imports    imports = [ (modulesPath + "/…") ];   (not pkg
 
 ## Next
 
-Back to the [start](../index.md).
+- [Testing Nix code](testing.md): write down what your functions should give,
+  and let `nix flake check` check it.

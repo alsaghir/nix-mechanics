@@ -61,6 +61,7 @@ in
   nix-manual-flake-format = "${nixManual}command-ref/new-cli/nix3-flake.html#flake-format";
   nix-manual-flake-inputs = "${nixManual}command-ref/new-cli/nix3-flake.html#flake-inputs";
   nix-manual-flake-lock-files = "${nixManual}command-ref/new-cli/nix3-flake.html#lock-files";
+  nix-manual-flake-check = "${nixManual}command-ref/new-cli/nix3-flake-check.html";
   nix-manual-installables = "${nixManual}command-ref/new-cli/nix.html#installables";
   nix-manual-run = "${nixManual}command-ref/new-cli/nix3-run.html";
   nix-manual-build = "${nixManual}command-ref/new-cli/nix3-build.html";
@@ -99,6 +100,8 @@ in
   nixpkgs-manual-overlays = "${nixpkgsManual}#chap-overlays";
   nixpkgs-manual-overlays-definition = "${nixpkgsManual}#sec-overlays-definition";
   nixpkgs-manual-overlays-argument = "${nixpkgsManual}#sec-overlays-argument";
+  nixpkgs-manual-run-tests = "${nixpkgsManual}#function-library-lib.debug.runTests";
+  nixpkgs-manual-throw-test-failures = "${nixpkgsManual}#function-library-lib.debug.throwTestFailures";
   nixpkgs-source-stdenv-chapter = "https://github.com/NixOS/nixpkgs/blob/master/doc/stdenv/stdenv.chapter.md";
   nixpkgs-source-make-derivation = "https://github.com/NixOS/nixpkgs/blob/master/pkgs/stdenv/generic/make-derivation.nix";
   nixpkgs-source-setup-sh = "https://github.com/NixOS/nixpkgs/blob/master/pkgs/stdenv/generic/setup.sh";
@@ -117,4 +120,5 @@ in
   direnv = "https://direnv.net/";
   direnv-hook = "https://direnv.net/docs/hook.html";
   nix-direnv = "https://github.com/nix-community/nix-direnv";
+  nix-unit = "https://github.com/nix-community/nix-unit";
 }

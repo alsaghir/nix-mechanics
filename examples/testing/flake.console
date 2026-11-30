@@ -1,0 +1,48 @@
+$ nix eval .#lib.greet --apply 'greet: greet [ "Ada" "Bob" ]'
+"Hello, Ada and Bob!"
+[exit 0]
+
+$ nix flake check --no-build
+[exit 0]
+
+$ sed -i 's/ and ${last}!/, ${last}!/' greet.nix
+[exit 0]
+
+$ nix flake check --no-build
+trace: FAIL "testThree":
+Expected:
+"Hello, Ada, Bob and Cy!"
+
+Result:
+"Hello, Ada, Bob, Cy!"
+
+trace: FAIL "testTwo":
+Expected:
+"Hello, Ada and Bob!"
+
+Result:
+"Hello, Ada, Bob!"
+
+error:
+       … while checking flake output 'checks'
+         at /nix/store/2zmhx4xbsdbqx8dyyx4lq2vsppc63h7j-source/flake.nix:15:7:
+           14|
+           15|       checks.x86_64-linux.greet = builtins.seq (lib.debug.throwTestFailures {
+             |       ^
+           16|         inherit failures;
+
+       … while checking the derivation 'checks.x86_64-linux.greet'
+         at /nix/store/2zmhx4xbsdbqx8dyyx4lq2vsppc63h7j-source/flake.nix:15:7:
+           14|
+           15|       checks.x86_64-linux.greet = builtins.seq (lib.debug.throwTestFailures {
+             |       ^
+           16|         inherit failures;
+
+       (stack trace truncated; use '--show-trace' to show the full, detailed trace)
+
+       error: 2 tests failed:
+       - testThree
+       - testTwo
+
+       [{"expected":"Hello, Ada, Bob and Cy!","name":"testThree","result":"Hello, Ada, Bob, Cy!"},{"expected":"Hello, Ada and Bob!","name":"testTwo","result":"Hello, Ada, Bob!"}]
+[exit 1]

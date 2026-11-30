@@ -1,0 +1,23 @@
+nix-repl> :lf .
+Added 10 variables.
+_type, checks, inputs, lastModified, lastModifiedDate, lib, narHash, outPath, outputs, sourceInfo
+
+nix-repl> tests = import ./tests.nix { inherit (outputs.lib) greet; }
+
+nix-repl> tests.testTwo
+{
+  expected = "Hello, Ada and Bob!";
+  expr = "Hello, Ada and Bob!";
+}
+
+nix-repl> inputs.nixpkgs.lib.runTests tests
+[ ]
+
+nix-repl> :p inputs.nixpkgs.lib.runTests (tests // { testWrong = { expr = 1 + 1; expected = 3; }; })
+[
+  {
+    expected = 3;
+    name = "testWrong";
+    result = 2;
+  }
+]

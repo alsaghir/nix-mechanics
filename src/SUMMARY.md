@@ -31,6 +31,7 @@
 - [Overlays](concepts/overlays.md)
 - [Closures](concepts/closures.md)
 - [Infinite recursion](concepts/infinite-recursion.md)
+- [Testing Nix code](concepts/testing.md)
 
 # About
 
