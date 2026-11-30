@@ -130,9 +130,9 @@ Hello, world!
 ## Override or overlay
 
 ```plaintext
-a changed package for one place                 override / overrideAttrs
-the change everywhere, also inside other pkgs   overlay with prev.PKG.override…
-add your own packages to pkgs                   overlay
+change PKG for one use                       PKG.override / PKG.overrideAttrs
+change PKG, and every package that uses it   overlay: PKG = prev.PKG.overrideAttrs …;
+add a new package; nothing else changes      overlay: NEW = final.…;
 ```
 
 An overlay that replaces a package rebuilds everything that depends on it,
