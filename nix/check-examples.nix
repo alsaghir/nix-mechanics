@@ -54,21 +54,28 @@ let
   ) examples;
 
   # A value or error expectation, never both. Neither is allowed only for files
-  # a transcript in the same folder uses: ones it mentions (e.g. a NixOS
-  # configuration.nix evaluated there), flake.nix (`.#…` refers to it), and
-  # files that flake.nix mentions (e.g. a home.nix in its modules).
+  # a transcript in the same folder uses: flake.nix (`.#…` refers to it), files
+  # the transcript mentions (e.g. a NixOS configuration.nix evaluated there),
+  # and, repeatedly, files a used file mentions (e.g. the modules it imports).
   # No unverified examples.
   usedByTranscript =
     e:
     let
-      flake = dirOf e + "/flake.nix";
-      mentionedBy = f: lib.hasInfix (baseNameOf e) (builtins.readFile f);
+      inFolder = lib.filter (p: dirOf p == dirOf e);
+      folderExamples = inFolder examples;
+      folderTranscripts = inFolder transcripts;
+      mentions = f: other: lib.hasInfix (baseNameOf other) (builtins.readFile f);
+      seeds = lib.filter (
+        c: baseNameOf c == "flake.nix" || lib.any (t: mentions t c) folderTranscripts
+      ) folderExamples;
+      grow =
+        used:
+        let
+          more = lib.filter (c: !lib.elem c used && lib.any (u: mentions u c) used) folderExamples;
+        in
+        if more == [ ] then used else grow (used ++ more);
     in
-    lib.any (
-      t:
-      dirOf t == dirOf e
-      && (baseNameOf e == "flake.nix" || mentionedBy t || (lib.pathExists flake && mentionedBy flake))
-    ) transcripts;
+    folderTranscripts != [ ] && lib.elem e (grow seeds);
   badExpectations = lib.filter (
     e: if has e valueSuffix then hasError e else !hasError e && !usedByTranscript e
   ) examples;
