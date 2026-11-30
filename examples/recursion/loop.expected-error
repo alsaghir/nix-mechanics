@@ -1,0 +1,3 @@
+… while evaluating the attribute 'greeting'
+… while evaluating the attribute 'name'
+error: infinite recursion encountered

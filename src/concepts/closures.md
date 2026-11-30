@@ -157,4 +157,5 @@ every generation's changes    nix profile diff-closures --profile /nix/var/nix/p
 
 ## Next
 
-Back to the [start](../index.md).
+- [Infinite recursion](infinite-recursion.md): when a value needs itself, and
+  how to find the loop.

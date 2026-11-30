@@ -30,6 +30,7 @@
 - [Changing a package](concepts/overrides.md)
 - [Overlays](concepts/overlays.md)
 - [Closures](concepts/closures.md)
+- [Infinite recursion](concepts/infinite-recursion.md)
 
 # About
 

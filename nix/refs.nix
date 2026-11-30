@@ -31,6 +31,8 @@ in
   nixos-manual-gc = "${nixosManual}#sec-nix-gc";
   nixos-manual-upgrading = "${nixosManual}#sec-upgrading";
   nixos-manual-installing = "${nixosManual}#sec-installation-manual-installing";
+  nixos-manual-writing-modules = "${nixosManual}#sec-writing-modules";
+  nixos-manual-mkif = "${nixosManual}#sec-option-definitions-delaying-conditionals";
   nixos-rebuild-manpage = "https://github.com/NixOS/nixpkgs/blob/master/pkgs/by-name/ni/nixos-rebuild-ng/nixos-rebuild.8.scd";
   nixos-rebuild-source = "https://github.com/NixOS/nixpkgs/tree/master/pkgs/by-name/ni/nixos-rebuild-ng/src/nixos_rebuild";
   nixos-wsl = "https://github.com/nix-community/NixOS-WSL";
@@ -45,6 +47,8 @@ in
   nix-manual-repl = "${nixManual}command-ref/new-cli/nix3-repl.html";
   nix-manual-instantiate = "${nixManual}command-ref/nix-instantiate.html";
   nix-manual-show-trace = "${nixManual}command-ref/conf-file.html#conf-show-trace";
+  nix-manual-laziness = "${nixManual}language/evaluation.html#laziness";
+  nix-manual-infinite-recursion = "${nixManual}language/evaluation.html#infinite-recursion";
   nix-manual-keep-failed = "${nixManual}command-ref/conf-file.html#conf-keep-failed";
   nix-manual-builtins = "${nixManual}language/builtins.html";
   nix-manual-equality = "${nixManual}language/operators.html#equality";
