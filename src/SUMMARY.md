@@ -29,6 +29,7 @@
 - [Debugging a build](concepts/debugging-builds.md)
 - [Changing a package](concepts/overrides.md)
 - [Overlays](concepts/overlays.md)
+- [Closures](concepts/closures.md)
 
 # About
 

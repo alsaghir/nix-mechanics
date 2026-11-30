@@ -1,0 +1,18 @@
+$ nix eval --raw .#default.text
+#!/nix/store/1cyiaq51190ixf0i9zs3rk4wqrfcxsvl-bash-5.3p20/bin/bash
+/nix/store/dcg4mi1h810kl0q5skk995b8nb2idg1g-hello-2.12.3/bin/hello --greeting="Hi from greet"
+
+[exit 0]
+
+$ nix eval .#hello.outPath
+"/nix/store/dcg4mi1h810kl0q5skk995b8nb2idg1g-hello-2.12.3"
+[exit 0]
+
+$ nix derivation show .#default | jq -r '.derivations[].inputs.drvs | keys[]'
+8zy5xvcncihy3jdkaq376r8bh32h37lx-stdenv-linux-no-cc.drv
+akl8fc0p7s3pyvsv6v3wzzj3kq3wawx4-hello-2.12.3.drv
+y4y6sfl3xlq6rwy04zmn47ljgjlgjm2b-bash-5.3p20.drv
+[exit 0]
+
+$ nix flake check
+[exit 0]

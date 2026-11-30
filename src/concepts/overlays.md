@@ -155,3 +155,8 @@ try it in the repl             (pkgs.extend (import ./overlay.nix)).PKG
   [defining overlays](%%nixpkgs-manual-overlays-definition%%) (`final` and
   `prev`) and [applying them](%%nixpkgs-manual-overlays-argument%%)
   (`overlays`, `nixpkgs.overlays`, `extend`).
+
+## Next
+
+- [Closures](closures.md): what a package needs to run, and what changed
+  between two versions of it.

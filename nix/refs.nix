@@ -64,6 +64,13 @@ in
   nix-manual-store-derivation = "${nixManual}store/derivation/index.html";
   nix-manual-derivation-show = "${nixManual}command-ref/new-cli/nix3-derivation-show.html";
   nix-manual-log = "${nixManual}command-ref/new-cli/nix3-log.html";
+  nix-manual-closure = "${nixManual}glossary.html#gloss-closure";
+  nix-manual-references = "${nixManual}store/store-object.html#references";
+  nix-manual-reference-scanning = "${nixManual}store/building.html#processing-outputs";
+  nix-manual-path-info = "${nixManual}command-ref/new-cli/nix3-path-info.html";
+  nix-manual-why-depends = "${nixManual}command-ref/new-cli/nix3-why-depends.html";
+  nix-manual-store-diff-closures = "${nixManual}command-ref/new-cli/nix3-store-diff-closures.html";
+  nix-manual-profile-diff-closures = "${nixManual}command-ref/new-cli/nix3-profile-diff-closures.html";
   nix-manual-develop = "${nixManual}command-ref/new-cli/nix3-develop.html";
   nix-manual-profile-add = "${nixManual}command-ref/new-cli/nix3-profile-add.html";
   nix-manual-profiles = "${nixManual}package-management/profiles.html";
