@@ -1,0 +1,39 @@
+nix-repl> :lf .
+Added 9 variables.
+_type, inputs, lastModified, lastModifiedDate, lib, narHash, outPath, outputs, sourceInfo
+
+nix-repl> inherit (outputs.lib.debug) traceVal traceValSeq traceSeqN traceIf
+
+nix-repl> traceVal (1 + 1)
+trace: 2
+2
+
+nix-repl> user = { name = "Ada"; address = { city = "London"; zip = { code = "N1"; }; }; }
+
+nix-repl> traceValSeq user
+trace: { address = { city = "London"; zip = { code = "N1"; }; }; name = "Ada"; }
+{
+  address = { ... };
+  name = "Ada";
+}
+
+nix-repl> traceSeqN 2 user true
+trace: {
+  address = {
+    city = "London";
+    zip = {…};
+  };
+  name = "Ada";
+}
+true
+
+nix-repl> age = -1
+
+nix-repl> traceIf (age < 0) "age is negative: ${toString age}" age
+trace: age is negative: -1
+-1
+
+nix-repl> age = 30
+
+nix-repl> traceIf (age < 0) "age is negative: ${toString age}" age
+30

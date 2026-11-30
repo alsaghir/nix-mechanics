@@ -99,6 +99,7 @@ in
   nixpkgs-manual-stdenv = "${nixpkgsManual}#chap-stdenv";
   nixpkgs-manual-using-stdenv = "${nixpkgsManual}#sec-using-stdenv";
   nixpkgs-manual-stdenv-phases = "${nixpkgsManual}#sec-stdenv-phases";
+  nixpkgs-manual-breakpoint-hook = "${nixpkgsManual}#breakpointhook";
   nixpkgs-manual-overrides = "${nixpkgsManual}#chap-overrides";
   nixpkgs-manual-override = "${nixpkgsManual}#sec-pkg-override";
   nixpkgs-manual-overrideattrs = "${nixpkgsManual}#sec-pkg-overrideAttrs";
@@ -107,6 +108,7 @@ in
   nixpkgs-manual-overlays-argument = "${nixpkgsManual}#sec-overlays-argument";
   nixpkgs-manual-run-tests = "${nixpkgsManual}#function-library-lib.debug.runTests";
   nixpkgs-manual-throw-test-failures = "${nixpkgsManual}#function-library-lib.debug.throwTestFailures";
+  nixpkgs-manual-lib-debug = "${nixpkgsManual}#sec-functions-library-debug";
   nixpkgs-source-stdenv-chapter = "https://github.com/NixOS/nixpkgs/blob/master/doc/stdenv/stdenv.chapter.md";
   nixpkgs-source-make-derivation = "https://github.com/NixOS/nixpkgs/blob/master/pkgs/stdenv/generic/make-derivation.nix";
   nixpkgs-source-setup-sh = "https://github.com/NixOS/nixpkgs/blob/master/pkgs/stdenv/generic/setup.sh";

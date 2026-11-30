@@ -133,6 +133,36 @@ unchanged, so you can wrap any expression with it:
 Full reference: [`builtins.trace`](%%nix-manual-builtin-trace%%),
 [`builtins.deepSeq`](%%nix-manual-builtin-deepseq%%).
 
+## Shorter traces: `lib.debug`
+
+Nixpkgs' `lib` wraps `builtins.trace` in a few helpers that save typing. The
+same functions are also at the top of `lib` (`lib.traceVal`, …). This example
+flake only exposes `lib`:
+
+`examples/lib-debug/flake.nix`:
+
+```nix
+{{#include ../examples/lib-debug/flake.nix}}
+```
+
+`examples/lib-debug/lib-debug.repl`:
+
+```console
+{{#include ../examples/lib-debug/lib-debug.repl}}
+```
+
+- `traceVal value` prints the value and returns it: wrap any expression without
+  writing it twice.
+- `traceValSeq value` does the same, but computes the whole value first, so
+  there is no `«thunk»`. The REPL then shortens its own output to
+  `{ ... }`; the trace line has everything.
+- `traceSeqN depth value result` computes `depth` levels and prints `{…}`
+  below them. Use it on large values, like a package or a NixOS configuration,
+  where computing everything would print pages.
+- `traceIf condition message value` prints only when the condition is true.
+
+Full reference: [`lib.debug`](%%nixpkgs-manual-lib-debug%%).
+
 ## Writing your own error messages
 
 When your code knows a value is wrong, say so. `throw` fails with your
@@ -197,6 +227,9 @@ read an error       bottom error: line = what, at ... = where, … lines = how
 full trace          --show-trace  (nix repl: :te)
 force everything    builtins.deepSeq value result  (or nix eval --json)
 print a value       builtins.trace value result
+print and return it lib.debug.traceVal value  (all of it: traceValSeq)
+print N levels deep lib.debug.traceSeqN N value result
+print only if       lib.debug.traceIf cond "message" value
 fail with a message throw "..."   /   assert cond || throw "...";
 stop and look       --debugger, then :env, :bt, :c
 breakpoint          builtins.break value  (with --debugger)

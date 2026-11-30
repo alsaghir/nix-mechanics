@@ -151,6 +151,62 @@ build's variables), and removing it needs
 `sudo rm -rf /nix/var/nix/builds/nix-…`. So `nix develop` is usually the
 better tool: same environment, your own files.
 
+## Pausing the failed build: `breakpointHook`
+
+Sometimes a build fails only in the sandbox, where it has no network and sees
+only its own inputs, and `nix develop` can't reproduce it. Add `breakpointHook`
+(Linux only) to the package, and a failed build waits instead of exiting, so
+you can step into the sandbox it ran in:
+
+```nix
+nativeBuildInputs = [ pkgs.breakpointHook ];
+```
+
+With the hook added to the example's `flake.nix` and the `;` still missing,
+this was run by hand:
+
+```console
+$ nix build -L
+…
+greet> greet.c:4:31: error: expected ';' before 'return'
+…
+greet> build for greet-1.0 failed in buildPhase with exit code 1
+greet> To attach, run the following command:
+greet>     sudo /nix/store/qxr5zqlglwn19fxw4n9g1m7vvxyjrvqk-attach/bin/attach 3582824
+```
+
+The build now waits. In a second terminal, run the command it printed:
+
+```console
+$ sudo /nix/store/qxr5zqlglwn19fxw4n9g1m7vvxyjrvqk-attach/bin/attach 3582824
+bash-5.3$ pwd
+/build/src
+bash-5.3$ echo $out
+/nix/store/ydzxjq61mp0kr4435mnqnxivxqs5caqn-greet-1.0
+bash-5.3$ ls /nix/store | wc -l
+76
+bash-5.3$ sed -i 's/greet\\n")/&;/' greet.c
+bash-5.3$ source $stdenv/setup
+bash-5.3$ runPhase buildPhase
+Running phase: buildPhase
+@nix { "action": "setPhase", "phase": "buildPhase" }
+bash-5.3$ ./greet
+Hello from greet
+bash-5.3$ exit
+```
+
+- You are where the build stopped, as the build saw it: in `/build/src`, with
+  `$out` the real store path, and in `/nix/store` only what the build uses
+  (76 entries here).
+- The shell has the build's variables but not its functions; `source
+  $stdenv/setup` adds `runPhase`. The `@nix` line is a message for Nix itself.
+- A fix made here is only for trying things out: the build has already
+  failed. Make it in your source too.
+- After `exit`, the build keeps waiting. Stop it with Ctrl+C in its terminal;
+  it ends with `error: interrupted by the user`.
+- Adding the hook changes the package, so it is built again (its inputs are
+  not). Remove the hook when done.
+
 ## Cheat sheet
 
 ```plaintext
@@ -160,6 +216,9 @@ log while building      nix build -L
 build shell             cd $(mktemp -d) && nix develop FLAKE#PKG
 run one phase           runPhase unpackPhase / buildPhase / installPhase
 keep the build folder   nix build --keep-failed   (root-owned; sudo to delete)
+pause a failed build    nativeBuildInputs = [ pkgs.breakpointHook ];  then run the printed sudo …/attach ID
+inside: phase functions source $stdenv/setup
+end the paused build    Ctrl+C in the build's terminal
 ```
 
 ## Learn more
@@ -170,6 +229,7 @@ keep the build folder   nix build --keep-failed   (root-owned; sudo to delete)
   also be given as a `--` option.
 - [Phases](%%nixpkgs-manual-stdenv-phases%%) and
   [`setup.sh`](%%nixpkgs-source-setup-sh%%), which defines `runPhase`.
+- [`breakpointHook`](%%nixpkgs-manual-breakpoint-hook%%).
 
 ## Next
 
