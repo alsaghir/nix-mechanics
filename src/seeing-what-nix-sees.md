@@ -173,6 +173,7 @@ What it shows:
 :t <expr>       show the type of a value
 :doc <expr>     show documentation of a function (built-in or Nixpkgs)
 :e <expr>       open the file that defines a function or package in $EDITOR
+:b <expr>       build a derivation and print its output path (no ./result)
 :q              quit (or Ctrl+D)
 Tab             complete a name, e.g. builtins.<Tab> lists every built-in
 ```

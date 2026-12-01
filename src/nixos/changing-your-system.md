@@ -10,7 +10,8 @@ system around, so you can always go back.
 This page follows one change through that loop:
 
 1. **Edit** `/etc/nixos/configuration.nix`.
-2. **Check** the result: seconds, changes nothing.
+2. **Check** the result: one option in seconds, or the whole system built and
+   compared. Neither changes anything.
 3. **Apply** with `sudo nixos-rebuild switch`.
 4. **Undo** if needed: `sudo nixos-rebuild switch --rollback`, or pick an
    older system in the boot menu.
@@ -50,8 +51,63 @@ anything:
   before it evaluates it. The part after `-source/` is the path inside your
   flake, here `/etc/nixos/configuration.nix`.
 
-To explore interactively, `nixos-rebuild repl` opens `nix repl` on the same
-configuration: type `config.programs.firefox.enable`.
+### Asking the configuration questions
+
+`nixos-rebuild repl` opens [`nix repl`](../seeing-what-nix-sees.md#nix-repl-explore-step-by-step)
+on your configuration, with `config`, `options` and `pkgs` ready to use. The
+example below loads the example flake instead and names the first two itself:
+
+`examples/system-flake/explore.repl`:
+
+```console
+{{#include ../../examples/system-flake/explore.repl}}
+```
+
+- **Who set this option?** `options.OPTION.definitionsWithLocations` lists
+  every definition and the file it came from. Firefox is set in your
+  `configuration.nix`; D-Bus is turned on by a NixOS module, `systemd.nix`.
+  Use it when a value surprises you.
+- `highestPrio` is the priority of the definition that won; lower wins.
+  `100` is a plain definition, `mkDefault` is `1000`, `mkForce` is `50`. Two
+  plain definitions with different values are an error ("conflicting
+  definition values"), so turning D-Bus off needs `lib.mkForce false`.
+- **What will be installed?** `config.environment.systemPackages` is the
+  list of packages on the system's `PATH`; `map (p: p.name)` gives their
+  names without building anything.
+- **What will a generated file contain?** Files in `/etc` are in
+  `config.environment.etc`, systemd services in `config.systemd.services`.
+  The values are what NixOS will write, before anything is built.
+
+### Preview the whole change
+
+`nix eval` answers one question. To see everything a change does, build the
+new system without applying it, then compare it with the running one,
+`/run/current-system`. Run by hand, after adding
+`environment.systemPackages = [ pkgs.hello ];`:
+
+```console
+$ nixos-rebuild build
+$ nix store diff-closures /run/current-system ./result
+hello: ∅ → 2.12.3, 273.0 KiB
+system: 13.4 KiB
+```
+
+- `nixos-rebuild build` doesn't need `sudo`: it only builds, and puts the
+  link `./result` in the current folder.
+- The output is read as in
+  [What changed between two closures](../concepts/closures.md#what-changed-between-two-closures):
+  Hello is new; `system` is the new system itself, the same version but a
+  new build.
+- Then apply it with `sudo nixos-rebuild switch`; the build is reused. If you
+  don't apply it, delete `./result`: it keeps that system from garbage
+  collection.
+
+In `nix repl`, `:b config.system.build.toplevel` builds the same path and
+prints it, without `./result`: nothing keeps it from garbage collection.
+
+[nh](%%nh%%), a separate tool (`programs.nh.enable` on NixOS), does both steps
+in one: `nh os build /etc/nixos` builds `./result` and prints the
+differences in its own format; `nh os switch /etc/nixos` also applies them.
 
 ## 3. Apply
 
@@ -187,7 +243,9 @@ boot menu can be limited with `boot.loader.systemd-boot.configurationLimit`
 ```plaintext
 check an option        nix eval /etc/nixos#nixosConfigurations.HOST.config.OPTION
 explore the config     nixos-rebuild repl
+who set an option      options.OPTION.definitionsWithLocations   (in the repl)
 build only             nixos-rebuild build            (./result, no changes)
+what would change      nix store diff-closures /run/current-system ./result
 try until reboot       sudo nixos-rebuild test
 apply                  sudo nixos-rebuild switch      (new generation)
 apply at next boot     sudo nixos-rebuild boot        (new generation)

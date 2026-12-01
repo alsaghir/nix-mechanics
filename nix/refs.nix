@@ -40,6 +40,7 @@ in
   nixos-manual-tests-interactive = "${nixosManual}#sec-running-nixos-tests-interactively";
   nixos-rebuild-manpage = "https://github.com/NixOS/nixpkgs/blob/master/pkgs/by-name/ni/nixos-rebuild-ng/nixos-rebuild.8.scd";
   nixos-rebuild-source = "https://github.com/NixOS/nixpkgs/tree/master/pkgs/by-name/ni/nixos-rebuild-ng/src/nixos_rebuild";
+  nh = "https://github.com/nix-community/nh";
   nixos-wsl = "https://github.com/nix-community/NixOS-WSL";
 
   # Nix

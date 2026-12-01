@@ -1,0 +1,44 @@
+nix-repl> :lf .
+Added 9 variables.
+_type, inputs, lastModified, lastModifiedDate, narHash, nixosConfigurations, outPath, outputs, sourceInfo
+
+nix-repl> config = nixosConfigurations.my-laptop.config
+
+nix-repl> options = nixosConfigurations.my-laptop.options
+
+nix-repl> :p options.programs.firefox.enable.definitionsWithLocations
+[
+  {
+    file = "/nix/store/9bf2a4nr2i76aj9jdnx9y6hyy0wqxss9-source/configuration.nix";
+    value = true;
+  }
+]
+
+nix-repl> :p options.services.dbus.enable.definitionsWithLocations
+[
+  {
+    file = "/nix/store/m3jlxd4kwnzrz3jhkgrb5s64bfvmzjxz-source/nixos/modules/system/boot/systemd.nix";
+    value = true;
+  }
+]
+
+nix-repl> options.services.dbus.enable.highestPrio
+100
+
+nix-repl> builtins.length config.environment.systemPackages
+122
+
+nix-repl> builtins.filter (n: builtins.match "fire.*" n != null) (map (p: p.name) config.environment.systemPackages)
+[ "firefox-161.0" ]
+
+nix-repl> config.environment.etc.hostname.text
+"my-laptop\n"
+
+nix-repl> config.systemd.services.firewall.serviceConfig
+{
+  ExecReload = "@/nix/store/darwszspxxkr9lbdq4fzinllxbf5b3h6-firewall-reload/bin/firewall-reload firewall-reload";
+  ExecStart = "@/nix/store/axgwzcq71yyipka5nfh9vvhar040fqrg-firewall-start/bin/firewall-start firewall-start";
+  ExecStop = "@/nix/store/f9qn2pcjim66s9cdprq042gqshm3qs1b-firewall-stop/bin/firewall-stop firewall-stop";
+  RemainAfterExit = true;
+  Type = "oneshot";
+}
