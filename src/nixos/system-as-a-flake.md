@@ -151,7 +151,10 @@ sudo nixos-rebuild switch
 
 `nix flake update` moves the lock to the latest commit of the branch in
 `flake.nix`. To move to a new NixOS release, change the branch, e.g.
-`nixos-%%nixos-release%%` to the next one, then run both commands. If the
+`nixos-%%nixos-release%%` to the next one, then run both commands. The switch
+also moves `nixpkgs` in the
+[registry](../concepts/flake-inputs.md#the-registry-nixpkgs-without-a-lock-file),
+so `nix shell nixpkgs#…` follows the new lock. If the
 update breaks something,
 [roll back](changing-your-system.md#4-undo). Rolling back doesn't change
 `flake.lock`: the next switch uses the updated lock again. Keeping
@@ -168,8 +171,9 @@ system, but still there:
   root, so `nix-collect-garbage` never deletes it. It is the version from when
   you last updated the channel, not the one in `flake.lock`.
 - `NIX_PATH` still includes it, after `nixpkgs=flake:nixpkgs`. That first entry
-  makes `<nixpkgs>` and `nix-shell -p` use your flake's locked Nixpkgs; NixOS
-  sets it for systems built from a flake.
+  makes `<nixpkgs>` and `nix-shell -p` use your flake's locked Nixpkgs, through
+  the [registry](../concepts/flake-inputs.md#the-registry-nixpkgs-without-a-lock-file);
+  NixOS sets it for systems built from a flake.
 
 Packages don't belong to a channel: a store path depends only on how it was
 built, so the flake reuses whatever it needs, and the rest goes with the old

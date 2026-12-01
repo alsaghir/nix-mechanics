@@ -88,6 +88,46 @@ The rest of `inputs` is also in the argument to `outputs`, together with
 [`self`](../seeing-what-nix-sees.md#self-the-flake-itself), this flake's own
 outputs.
 
+## The registry: `nixpkgs#` without a lock file
+
+`nix shell nixpkgs#hello` has no `flake.nix` and no `flake.lock`. There,
+`nixpkgs` is a name in the **flake registry**, a list that maps short names to
+flake references. Nix reads three registries, and the first one that has the
+name wins:
+
+1. **User:** `~/.config/nix/registry.json`, changed with `nix registry add`
+   and `nix registry pin`. Empty unless you add something.
+2. **System:** `/etc/nix/registry.json`, set on NixOS by the option
+   `nix.registry`.
+3. **Global:** a list downloaded from the NixOS project and refreshed about
+   every hour. Its `nixpkgs` is the latest `nixpkgs-unstable`.
+
+`nix registry resolve` shows what a name resolves to. On NixOS built from a
+flake, run by hand:
+
+```console
+$ nix registry resolve nixpkgs
+path:/nix/store/m3jlxd4kwnzrz3jhkgrb5s64bfvmzjxz-source
+$ nix registry resolve nixpkgs/nixos-unstable
+https://channels.nixos.org/nixos-unstable/nixexprs.tar.zst
+```
+
+The first is a system entry: NixOS points `nixpkgs` at the Nixpkgs your
+system's `flake.lock` locked
+([`nixpkgs.flake.setFlakeRegistry`](%%nixos-option-set-flake-registry%%), on by
+default for systems built from a flake). So `nix shell nixpkgs#…` uses the same
+Nixpkgs as your system, already in the store, and moves only when you update
+the lock and switch. The second has a branch, so only the global entry matches
+and Nix downloads that branch. Without NixOS, on another distribution, only the
+global registry is there, and `nixpkgs#` is whatever `nixpkgs-unstable` is
+now.
+
+The registry doesn't change `inputs.nixpkgs.url = "github:…"`: that is already
+a full reference, and `flake.lock` pins it. Only an input written as a bare
+name, such as `inputs.nixpkgs.url = "nixpkgs";`, is looked up, and then only in
+the global registry; the result is written to `flake.lock` like any other
+input.
+
 ## Cheat sheet
 
 ```plaintext
@@ -96,7 +136,10 @@ use it                   outputs = { self, NAME, ... }: …
 see what is locked       nix flake metadata
 lock the newest commit   nix flake update
 look inside an input     nix repl, then :lf . and inputs.NAME
+see the registries       nix registry list
+what nixpkgs# means      nix registry resolve nixpkgs
 ```
 
 More: [`flake.nix` format](%%nix-manual-flake-format%%),
-[Lock files](%%nix-manual-flake-lock-files%%).
+[Lock files](%%nix-manual-flake-lock-files%%),
+[`nix registry`](%%nix-manual-registry%%).

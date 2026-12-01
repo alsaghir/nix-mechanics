@@ -110,7 +110,9 @@ Your Name
 ```
 
 - The first time, `home-manager` isn't installed yet. `nix run
-  home-manager` runs it from the flake registry, which maps `home-manager`
+  home-manager` runs it from the [flake
+  registry](../concepts/flake-inputs.md#the-registry-nixpkgs-without-a-lock-file),
+  which maps `home-manager`
   to `github:nix-community/home-manager`. From then on,
   `programs.home-manager.enable` keeps it on your `PATH`.
 - home-manager doesn't overwrite a file it didn't make. `-b backup` moves it

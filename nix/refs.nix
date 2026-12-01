@@ -33,6 +33,7 @@ in
   nixos-manual-installing = "${nixosManual}#sec-installation-manual-installing";
   nixos-manual-writing-modules = "${nixosManual}#sec-writing-modules";
   nixos-manual-mkif = "${nixosManual}#sec-option-definitions-delaying-conditionals";
+  nixos-option-set-flake-registry = "${nixosManual}options#opt-nixpkgs.flake.setFlakeRegistry";
   nixos-manual-tests = "${nixosManual}#sec-nixos-tests";
   nixos-manual-writing-tests = "${nixosManual}#sec-writing-nixos-tests";
   nixos-manual-test-machine-objects = "${nixosManual}#ssec-machine-objects";
@@ -62,6 +63,7 @@ in
   nix-manual-builtin-throw = "${nixManual}language/builtins.html#builtins-throw";
   nix-manual-builtin-break = "${nixManual}language/builtins.html#builtins-break";
   nix-manual-flake = "${nixManual}command-ref/new-cli/nix3-flake.html";
+  nix-manual-registry = "${nixManual}command-ref/new-cli/nix3-registry.html";
   nix-manual-flake-references = "${nixManual}command-ref/new-cli/nix3-flake.html#flake-references";
   nix-manual-flake-format = "${nixManual}command-ref/new-cli/nix3-flake.html#flake-format";
   nix-manual-flake-inputs = "${nixManual}command-ref/new-cli/nix3-flake.html#flake-inputs";
