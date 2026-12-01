@@ -1,0 +1,19 @@
+nix-repl> :lf .
+Added 9 variables.
+_type, inputs, lastModified, lastModifiedDate, narHash, outPath, outputs, packages, sourceInfo
+
+nix-repl> pkgs = inputs.nixpkgs.legacyPackages.x86_64-linux
+
+nix-repl> pkgs.lib.makeBinPath [ pkgs.cowsay pkgs.hello ]
+"/nix/store/88h1p4y89nh3p8jvs9sz7prpw4a7zjms-cowsay-3.8.4/bin:/nix/store/dcg4mi1h810kl0q5skk995b8nb2idg1g-hello-2.12.3/bin"
+
+nix-repl> packages.x86_64-linux.moo.nativeBuildInputs
+[
+  «derivation /nix/store/4kqprvpj6vmql9xwln5mcal5nw0siqw0-make-shell-wrapper-hook.drv»
+]
+
+nix-repl> packages.x86_64-linux.moo-plain.nativeBuildInputs
+[ ]
+
+nix-repl> packages.x86_64-linux.moo-app.text
+"#!/nix/store/1cyiaq51190ixf0i9zs3rk4wqrfcxsvl-bash-5.3p20/bin/bash\nset -o errexit\nset -o nounset\nset -o pipefail\n\nexport PATH=\"/nix/store/88h1p4y89nh3p8jvs9sz7prpw4a7zjms-cowsay-3.8.4/bin:$PATH\"\n\ncowsay \"$@\"\n\n"

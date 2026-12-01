@@ -30,7 +30,8 @@ and this as `flake.nix`:
   only that folder is part of the build.
 - `buildPhase` and `installPhase` are shell code that replaces the default
   phase of that name. `$CC` is the C compiler `stdenv` provides; `$out` is
-  the output path, as in a raw derivation.
+  the output path, as in a raw derivation
+  ([what the builder starts with](derivations.md#what-the-builder-starts-with)).
 - `runHook preBuild` and `runHook postBuild` run the hooks others may add
   around a phase. Nixpkgs asks every replaced phase to start and end with
   them.
@@ -69,6 +70,8 @@ are under `legacyPackages.SYSTEM`, and `stdenv` is one of them. In
   output path is known before building, as before.
 - `drvAttrs` are the attributes it passed to `derivation`. Yours are among
   them; `mkDerivation` added the rest, such as `buildInputs` and `doCheck`.
+  Which dependency goes in which list is on
+  [Runtime dependencies](runtime-dependencies.md#which-inputs-list).
 - The `builder` is bash again. Its `args` are two scripts from Nixpkgs:
   `source-stdenv.sh` sets up the environment and `default-builder.sh` runs
   the phases. So `mkDerivation` is a raw derivation with a ready-made build

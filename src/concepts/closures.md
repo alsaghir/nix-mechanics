@@ -157,5 +157,5 @@ every generation's changes    nix profile diff-closures --profile /nix/var/nix/p
 
 ## Next
 
-- [Infinite recursion](infinite-recursion.md): when a value needs itself, and
-  how to find the loop.
+- [Runtime dependencies](runtime-dependencies.md): make sure what a package
+  calls at run time is in its closure.

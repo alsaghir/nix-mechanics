@@ -32,7 +32,66 @@ package:
 - `args` are the arguments the builder is started with.
 - Every other attribute, here `message`, is passed to the builder as an
   environment variable.
-- Nix also sets `out` to the path the result must be written to.
+- Nix also sets `out` to the path the result must be written to. The next
+  section shows everything else the builder gets.
+
+### What the builder starts with
+
+The builder doesn't inherit your shell's environment. Nix clears it and sets
+only the derivation's attributes plus a few variables of its own. To see
+them, this variant of the example writes its environment to `$out`, using
+bash's `export -p`; `env` isn't a bash built-in, and it isn't on `PATH`.
+Run by hand:
+
+```nix
+args = [
+  "-c"
+  "export -p > $out; echo \"working directory: $PWD\" >> $out"
+];
+```
+
+```console
+$ nix build
+$ cat result
+declare -x HOME="/homeless-shelter"
+declare -x NIX_BUILD_CORES="8"
+declare -x NIX_BUILD_TOP="/build"
+declare -x NIX_LOG_FD="2"
+declare -x NIX_STORE="/nix/store"
+declare -x OLDPWD
+declare -x PATH="/path-not-set"
+declare -x PWD="/build"
+declare -x SHLVL="1"
+declare -x TEMP="/build"
+declare -x TEMPDIR="/build"
+declare -x TERM="xterm-256color"
+declare -x TMP="/build"
+declare -x TMPDIR="/build"
+declare -x builder="/nix/store/f2vx9dwv62pmwpz26nsv94kq5jb7b3gp-bash-interactive-5.3p20/bin/bash"
+declare -x message="Hello"
+declare -x name="environment"
+declare -x out="/nix/store/5f5fnyw3qp58623zi49vq6xqiz1n8iw6-environment"
+declare -x system="x86_64-linux"
+working directory: /build
+```
+
+- `builder`, `message`, `name`, `system`: the derivation's attributes.
+- `out`: the output path. A derivation with
+  `outputs = [ "out" "doc" ];` also gets `$doc`.
+- `NIX_BUILD_TOP`: a new, empty folder for this build, and the working
+  directory. `TMPDIR`, `TEMPDIR`, `TMP` and `TEMP` point to it too. In the
+  build sandbox, on by default on Linux, it is shown as `/build`.
+- `PATH="/path-not-set"`: no programs at all, except what the builder adds.
+  With `env >> $out` added, the build fails: `env: command not found`.
+- `HOME="/homeless-shelter"`: doesn't exist, so a build can't read or write
+  your home folder.
+- `NIX_BUILD_CORES`: how many CPU cores the build may use.
+- `PWD`, `OLDPWD` and `SHLVL` come from bash itself.
+
+The list is documented in the Nix manual:
+[Builder execution](%%nix-manual-builder-execution%%). `mkDerivation`
+starts from the same environment and then fills `PATH` from its inputs
+([Packages with mkDerivation](mkderivation.md)).
 
 ### Where `derivation` comes from
 
@@ -116,6 +175,8 @@ build it              nix build .#PKG             (link: ./result)
 
 - [Derivations](%%nix-manual-derivations%%): every attribute `derivation`
   accepts.
+- [Builder execution](%%nix-manual-builder-execution%%): the environment the
+  builder starts with.
 - [Store derivation](%%nix-manual-store-derivation%%): what the `.drv` file
   contains.
 - [`nix derivation show`](%%nix-manual-derivation-show%%) and

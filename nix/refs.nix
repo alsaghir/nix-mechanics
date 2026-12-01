@@ -74,6 +74,7 @@ in
   nix-manual-run = "${nixManual}command-ref/new-cli/nix3-run.html";
   nix-manual-build = "${nixManual}command-ref/new-cli/nix3-build.html";
   nix-manual-derivations = "${nixManual}language/derivations.html";
+  nix-manual-builder-execution = "${nixManual}store/building.html#builder-execution";
   nix-manual-store-derivation = "${nixManual}store/derivation/index.html";
   nix-manual-derivation-show = "${nixManual}command-ref/new-cli/nix3-derivation-show.html";
   nix-manual-log = "${nixManual}command-ref/new-cli/nix3-log.html";
@@ -112,6 +113,13 @@ in
   nixpkgs-manual-run-tests = "${nixpkgsManual}#function-library-lib.debug.runTests";
   nixpkgs-manual-throw-test-failures = "${nixpkgsManual}#function-library-lib.debug.throwTestFailures";
   nixpkgs-manual-lib-debug = "${nixpkgsManual}#sec-functions-library-debug";
+  nixpkgs-manual-stdenv-dependencies = "${nixpkgsManual}#ssec-stdenv-dependencies";
+  nixpkgs-manual-strict-deps = "${nixpkgsManual}#var-stdenv-strictDeps";
+  nixpkgs-manual-make-wrapper = "${nixpkgsManual}#fun-makeWrapper";
+  nixpkgs-manual-make-bin-path = "${nixpkgsManual}#function-library-lib.strings.makeBinPath";
+  nixpkgs-manual-write-shell-application = "${nixpkgsManual}#trivial-builder-writeShellApplication";
+  nixpkgs-manual-auto-patchelf-hook = "${nixpkgsManual}#setup-hook-autopatchelfhook";
+  nixpkgs-source-auto-patchelf = "https://github.com/NixOS/nixpkgs/blob/master/pkgs/by-name/au/autoPatchelfHook/auto-patchelf.sh";
   nixpkgs-source-stdenv-chapter = "https://github.com/NixOS/nixpkgs/blob/master/doc/stdenv/stdenv.chapter.md";
   nixpkgs-source-make-derivation = "https://github.com/NixOS/nixpkgs/blob/master/pkgs/stdenv/generic/make-derivation.nix";
   nixpkgs-source-setup-sh = "https://github.com/NixOS/nixpkgs/blob/master/pkgs/stdenv/generic/setup.sh";

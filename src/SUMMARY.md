@@ -30,6 +30,7 @@
 - [Changing a package](concepts/overrides.md)
 - [Overlays](concepts/overlays.md)
 - [Closures](concepts/closures.md)
+- [Runtime dependencies](concepts/runtime-dependencies.md)
 - [Infinite recursion](concepts/infinite-recursion.md)
 - [Testing Nix code](concepts/testing.md)
 - [Testing NixOS in VMs](concepts/nixos-tests.md)
