@@ -166,14 +166,22 @@ What it shows:
 
 ```plaintext
 :?              list all commands
+x = <expr>      bind a variable for the rest of the session
 :lf <ref>       load a flake and add its outputs as variables
 :l <path>       load a file and add its attributes as variables
+:a <expr>       add the attributes of a set as variables, e.g. :a pkgs
+:ll             list the variables the last :l or :lf added
 :r              reload the flakes and files loaded so far (after editing them)
 :p <expr>       evaluate and print everything, not just the top level
 :t <expr>       show the type of a value
+:te             full traces on errors, on or off (see Reading errors)
 :doc <expr>     show documentation of a function (built-in or Nixpkgs)
 :e <expr>       open the file that defines a function or package in $EDITOR
 :b <expr>       build a derivation and print its output path (no ./result)
+:bl <expr>      build, and link the result as ./repl-result-out (a GC root)
+:log <expr>     build log of a derivation built on this machine (not downloaded)
+:u <expr>       build, then open a shell with it on PATH (legacy nix-shell)
+:sh <expr>      open a shell with its build environment, like nix develop (legacy nix-shell)
 :q              quit (or Ctrl+D)
 Tab             complete a name, e.g. builtins.<Tab> lists every built-in
 ```
