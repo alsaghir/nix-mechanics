@@ -172,7 +172,10 @@ also delete old generations (all)       sudo nix-collect-garbage -d
 delete generations older than 14 days   sudo nix-collect-garbage --delete-older-than 14d
 ```
 
-Deleted generations can't be rolled back to. To clean up automatically, see
+Deleted generations can't be rolled back to. If your system started with
+channels, their copy of Nixpkgs is never collected; see [Turning off
+channels](system-as-a-flake.md#turning-off-channels). To clean up
+automatically, see
 `nix.gc.automatic` in [Cleaning the Nix store](%%nixos-manual-gc%%). The
 boot menu can be limited with `boot.loader.systemd-boot.configurationLimit`
 (or `boot.loader.grub.configurationLimit`). References:

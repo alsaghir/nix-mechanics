@@ -142,7 +142,7 @@ and [source](%%nixos-rebuild-source%%).
 
 ## Updating
 
-The channel no longer matters. To move to newer packages:
+The system no longer uses the channel. To move to newer packages:
 
 ```sh
 sudo nix flake update --flake /etc/nixos
@@ -157,6 +157,69 @@ update breaks something,
 `flake.lock`: the next switch uses the updated lock again. Keeping
 `/etc/nixos` in Git lets you restore the previous `flake.lock`.
 
+## Turning off channels
+
+Switching to a flake doesn't turn channels off. They stay, unused by the
+system, but still there:
+
+- `sudo -i nix-channel --list` still lists the channel, and
+  `sudo nix-channel --update` still downloads it.
+- The channel's copy of Nixpkgs stays in the store: it is a garbage collection
+  root, so `nix-collect-garbage` never deletes it. It is the version from when
+  you last updated the channel, not the one in `flake.lock`.
+- `NIX_PATH` still includes it, after `nixpkgs=flake:nixpkgs`. That first entry
+  makes `<nixpkgs>` and `nix-shell -p` use your flake's locked Nixpkgs; NixOS
+  sets it for systems built from a flake.
+
+Packages don't belong to a channel: a store path depends only on how it was
+built, so the flake reuses whatever it needs, and the rest goes with the old
+generations when you [clean up](changing-your-system.md#cleaning-up).
+
+To turn channels off, add this to `configuration.nix` and switch:
+
+```nix
+nix.channel.enable = false;
+```
+
+This removes the `nix-channel` command and the channel from `NIX_PATH`, but
+not the channel's files. The switch says so (run by hand):
+
+```console
+$ sudo nixos-rebuild switch
+warning: /nix/var/nix/profiles/per-user/root/channels exists, but channels have been disabled.
+warning: /root/.nix-defexpr/channels exists, but channels have been disabled.
+Due to https://github.com/NixOS/nix/issues/9574, Nix may still use these channels when NIX_PATH is unset.
+Delete the above directory or directories to prevent this.
+…
+```
+
+Delete them, including the links in your own home folder, then collect
+garbage:
+
+```console
+$ sudo rm -rf /nix/var/nix/profiles/per-user/root/channels* /root/.nix-defexpr/channels ~/.nix-defexpr/channels*
+$ sudo nix-collect-garbage
+…
+616 store paths deleted, 1.2 GiB freed
+```
+
+That number includes any other garbage; the channel alone was about 210 MiB
+here. In a new shell, check that nothing outside the flake is left:
+
+```console
+$ echo $NIX_PATH
+nixpkgs=flake:nixpkgs
+$ nix-channel --list
+bash: nix-channel: command not found
+$ nix-instantiate --eval -E '<nixos>'
+error: file 'nixos' was not found in the Nix search path (add it using $NIX_PATH or -I)
+```
+
+Packages installed by hand, outside any configuration, also live outside
+the flake. `nix profile list` (and `sudo -i nix profile list` for root) shows
+them, including ones installed with `nix-env`; empty output means there are
+none.
+
 ## Cheat sheet
 
 ```plaintext
@@ -169,6 +232,8 @@ check everything        nix flake check /etc/nixos
 apply                   sudo nixos-rebuild switch            (uses /etc/nixos/flake.nix)
 apply another name      sudo nixos-rebuild switch --flake /etc/nixos#NAME
 update packages         sudo nix flake update --flake /etc/nixos, then switch
+turn off channels       nix.channel.enable = false;  switch, then delete the files it warns about
+nothing outside flake?  echo $NIX_PATH  (only nixpkgs=flake:nixpkgs);  nix profile list  (empty)
 ```
 
 ## Next in this track
