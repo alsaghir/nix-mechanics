@@ -1,0 +1,31 @@
+nix-repl> :lf .
+Added 10 variables.
+_type, homeConfigurations, inputs, lastModified, lastModifiedDate, narHash, nixosConfigurations, outPath, outputs, sourceInfo
+
+nix-repl> inherit (inputs.nixpkgs) lib
+
+nix-repl> ({ env.A = "1"; } // { env.B = "2"; }).env
+{ B = "2"; }
+
+nix-repl> (lib.evalModules { modules = [ { options.env = lib.mkOption { type = lib.types.attrsOf lib.types.str; }; } { config = lib.mkMerge [ { env.A = "1"; } { env.B = "2"; } ]; } ]; }).config.env
+{
+  A = "1";
+  B = "2";
+}
+
+nix-repl> (lib.evalModules { modules = [ { options.x = lib.mkOption { type = lib.types.str; default = "option-default"; }; } { x = lib.mkDefault "module-default"; } { x = "user"; } { x = lib.mkForce "forced"; } ]; }).config.x
+"forced"
+
+nix-repl> (lib.evalModules { modules = [ { options.items = lib.mkOption { type = lib.types.listOf lib.types.str; default = [ ]; }; } { items = [ "plain" ]; } { items = lib.mkAfter [ "last" ]; } { items = lib.mkBefore [ "first" ]; } { items = lib.mkOrder 200 [ "very-first" ]; } ]; }).config.items
+[
+  "very-first"
+  "first"
+  "plain"
+  "last"
+]
+
+nix-repl> (lib.evalModules { modules = [ ({ config, ... }: { options.desktops = lib.mkOption { type = lib.types.listOf lib.types.str; default = [ "gnome" ]; }; options.gnome.enable = lib.mkEnableOption "GNOME" // { default = lib.elem "gnome" config.desktops; }; }) ]; }).config.gnome.enable
+true
+
+nix-repl> (lib.evalModules { modules = [ ({ config, ... }: { options.desktops = lib.mkOption { type = lib.types.listOf lib.types.str; default = [ "gnome" ]; }; options.gnome.enable = lib.mkEnableOption "GNOME" // { default = lib.elem "gnome" config.desktops; }; }) { gnome.enable = false; } ]; }).config.gnome.enable
+false

@@ -185,4 +185,4 @@ rerun a passing test           nix build --rebuild -L .#checks.SYSTEM.NAME
 
 ## Next
 
-Back to the [start](../index.md).
+- [Writing modules](../scaling/modules.md): declare your own options, merge rules and assertions.

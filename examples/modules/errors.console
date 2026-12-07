@@ -1,0 +1,112 @@
+$ nix flake check
+[exit 0]
+
+$ nix eval --raw .#nixosConfigurations.my-laptop.config.myApp.backup.summary
+daily (30d, 2 targets)
+[exit 0]
+
+$ sed -i 's/retentionDays = 30;/retentionDays = 0;/' configuration.nix
+[exit 0]
+
+$ nix eval --raw .#nixosConfigurations.my-laptop.config.system.build.toplevel.drvPath
+error:
+       … while calling the 'derivationStrict' builtin
+         at «nix-internal»/derivation-internal.nix:37:12:
+           36|
+           37|   strict = derivationStrict drvAttrs;
+             |            ^
+           38|
+
+       … while evaluating derivation 'nixos-system-my-laptop-27.05.20261127.78cc855'
+         whose name attribute is located at «github:NixOS/nixpkgs/78cc855faf4382e44b781c23bf9f456b924ef0e2?narHash=sha256-lyvlcjA/bJySrgwKiEoIYFNkDJM6aOck6/9gGRm9He4%3D»/pkgs/stdenv/generic/make-derivation.nix:651:11
+
+       … while evaluating attribute 'buildCommand' of derivation 'nixos-system-my-laptop-27.05.20261127.78cc855'
+         at «github:NixOS/nixpkgs/78cc855faf4382e44b781c23bf9f456b924ef0e2?narHash=sha256-lyvlcjA/bJySrgwKiEoIYFNkDJM6aOck6/9gGRm9He4%3D»/nixos/modules/system/activation/top-level.nix:64:7:
+           63|       # We handle assertions here so that merely evaluating the name attribute (e.g. in `nix flake show`) doesn't trigger heavy instantiations.
+           64|       buildCommand = lib.asserts.checkAssertWarn config.assertions config.warnings systemBuilder;
+             |       ^
+           65|
+
+       … while evaluating the option `environment.etc.profile.source':
+
+       … while evaluating definitions from `/nix/store/m3jlxd4kwnzrz3jhkgrb5s64bfvmzjxz-source/nixos/modules/system/etc/etc.nix':
+
+       … while evaluating the option `environment.etc.profile.text':
+
+       … while evaluating definitions from `/nix/store/m3jlxd4kwnzrz3jhkgrb5s64bfvmzjxz-source/nixos/modules/programs/bash/bash.nix':
+
+       … while evaluating the option `programs.bash.shellInit':
+
+       … while evaluating definitions from `/nix/store/m3jlxd4kwnzrz3jhkgrb5s64bfvmzjxz-source/nixos/modules/programs/bash/bash.nix':
+
+       … while evaluating definitions from `/nix/store/m3jlxd4kwnzrz3jhkgrb5s64bfvmzjxz-source/nixos/modules/config/shells-environment.nix':
+
+       … while evaluating the option `environment.variables':
+
+       … while evaluating definitions from `/nix/store/vvn804afwkbl1hscpgwvwq1wxmqphi6g-source/backup.nix':
+
+       … while evaluating the option `myApp.backup.retentionDays':
+
+       (stack trace truncated; use '--show-trace' to show the full, detailed trace)
+
+       error: A definition for option `myApp.backup.retentionDays' is not of type `integer between 1 and 365 (both inclusive)'. Definition values:
+       - In `/nix/store/vvn804afwkbl1hscpgwvwq1wxmqphi6g-source/configuration.nix': 0
+[exit 1]
+
+$ sed -i 's/retentionDays = 0;/retentionDays = 30;/' configuration.nix
+[exit 0]
+
+$ sed -i 's/retentionDays = 30;/retentionDays = 30; summary = "custom";/' configuration.nix
+[exit 0]
+
+$ nix eval .#nixosConfigurations.my-laptop.config.myApp.backup.summary
+error:
+       … while evaluating the attribute 'value'
+         at «github:NixOS/nixpkgs/78cc855faf4382e44b781c23bf9f456b924ef0e2?narHash=sha256-lyvlcjA/bJySrgwKiEoIYFNkDJM6aOck6/9gGRm9He4%3D»/lib/modules.nix:1254:9:
+         1253|         options = [ ];
+         1254|         value = addErrorContext "while evaluating the option `${showOption loc}':" (
+             |         ^
+         1255|           if options ? apply then options.apply res.mergedValue else res.mergedValue
+
+       … while evaluating the option `myApp.backup.summary':
+
+       … while calling the 'throw' builtin
+         at «github:NixOS/nixpkgs/78cc855faf4382e44b781c23bf9f456b924ef0e2?narHash=sha256-lyvlcjA/bJySrgwKiEoIYFNkDJM6aOck6/9gGRm9He4%3D»/lib/modules.nix:1347:5:
+         1346|     in
+         1347|     throw "The option `${showOption loc}' is read-only, but it's set multiple times. Definition values:${showDefs separateDefs}";
+             |     ^
+         1348|
+
+       error: The option `myApp.backup.summary' is read-only, but it's set multiple times. Definition values:
+       - In `/nix/store/4j8s7lkbd4rx3f37cmipvnk1i3akiklm-source/backup.nix': "daily (30d, 2 targets)"
+       - In `/nix/store/4j8s7lkbd4rx3f37cmipvnk1i3akiklm-source/configuration.nix': "custom"
+[exit 1]
+
+$ sed -i 's/ summary = "custom";//' configuration.nix
+[exit 0]
+
+$ sed -i '/targets = {/,/^    };/d' configuration.nix
+[exit 0]
+
+$ nix flake check
+error:
+       … while checking flake output 'nixosConfigurations'
+         at /nix/store/hsw2n5a4asbqaqy15gcjpqy6wfaa48hb-source/flake.nix:13:7:
+           12|     {
+           13|       nixosConfigurations.my-laptop = nixpkgs.lib.nixosSystem {
+             |       ^
+           14|         modules = [
+
+       … while checking the NixOS configuration 'nixosConfigurations.my-laptop'
+         at /nix/store/hsw2n5a4asbqaqy15gcjpqy6wfaa48hb-source/flake.nix:13:7:
+           12|     {
+           13|       nixosConfigurations.my-laptop = nixpkgs.lib.nixosSystem {
+             |       ^
+           14|         modules = [
+
+       (stack trace truncated; use '--show-trace' to show the full, detailed trace)
+
+       error:
+       Failed assertions:
+       - myApp.backup.enable requires at least one entry in myApp.backup.targets.
+[exit 1]

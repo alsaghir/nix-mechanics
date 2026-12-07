@@ -32,6 +32,14 @@ in
   nixos-manual-upgrading = "${nixosManual}#sec-upgrading";
   nixos-manual-installing = "${nixosManual}#sec-installation-manual-installing";
   nixos-manual-writing-modules = "${nixosManual}#sec-writing-modules";
+  nixos-manual-option-declarations = "${nixosManual}#sec-option-declarations";
+  nixos-manual-option-types = "${nixosManual}#sec-option-types";
+  nixos-manual-option-types-submodule = "${nixosManual}#sec-option-types-submodule";
+  nixos-manual-option-definitions = "${nixosManual}#sec-option-definitions";
+  nixos-manual-option-priorities = "${nixosManual}#sec-option-definitions-setting-priorities";
+  nixos-manual-option-ordering = "${nixosManual}#sec-option-definitions-ordering";
+  nixos-manual-option-merging = "${nixosManual}#sec-option-definitions-merging";
+  nixos-manual-assertions = "${nixosManual}#sec-assertions";
   nixos-manual-mkif = "${nixosManual}#sec-option-definitions-delaying-conditionals";
   nixos-option-set-flake-registry = "${nixosManual}options#opt-nixpkgs.flake.setFlakeRegistry";
   nixos-manual-tests = "${nixosManual}#sec-nixos-tests";
@@ -133,6 +141,9 @@ in
   hm-manual-collisions = "${hmManual}usage/dotfiles.html#sec-usage-dotfiles-collisions";
   hm-manual-state-version = "${hmManual}usage/upgrading.html#sec-upgrade-release-state-version";
   hm-options = "${hmManual}options.html";
+  hm-manual-writing-modules = "${hmManual}writing-modules.html";
+  hm-manual-dag = "${hmManual}writing-modules/types.html#sec-option-types-dag";
+  hm-manual-activation = "${hmManual}internals/activation.html";
 
   # Tools
   direnv = "https://direnv.net/";

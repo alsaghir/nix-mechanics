@@ -35,6 +35,10 @@
 - [Testing Nix code](concepts/testing.md)
 - [Testing NixOS in VMs](concepts/nixos-tests.md)
 
+# Structuring configurations
+
+- [Writing modules](scaling/modules.md)
+
 # About
 
 - [How examples are verified](about/verified-examples.md)
