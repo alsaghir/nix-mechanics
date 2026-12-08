@@ -30,6 +30,18 @@ example configuration from the previous page has it:
 
 ## 2. Check before you apply
 
+Each step on the **validation ladder** catches more mistakes before anything
+touches the running system:
+
+```mermaid
+flowchart LR
+    E["nix eval<br/>(1 option, seconds)"] --> C["nix flake check<br/>(all modules & assertions)"]
+    C --> B["nixos-rebuild build +<br/>nix store diff-closures<br/>(full build, no sudo)"]
+    B --> D["sudo nixos-rebuild dry-activate<br/>(services to start/stop, no switch)"]
+    D --> BT["sudo nixos-rebuild boot<br/>(safe next reboot)"]
+    BT --> SW["sudo nixos-rebuild switch<br/>(live now)"]
+```
+
 Ask Nix for the value the option will have. This doesn't build or change
 anything:
 
@@ -105,9 +117,10 @@ system: 13.4 KiB
 In `nix repl`, `:b config.system.build.toplevel` builds the same path and
 prints it, without `./result`: nothing keeps it from garbage collection.
 
-[nh](%%nh%%), a separate tool (`programs.nh.enable` on NixOS), does both steps
-in one: `nh os build /etc/nixos` builds `./result` and prints the
-differences in its own format; `nh os switch /etc/nixos` also applies them.
+[nh](%%nh%%), a separate tool (`programs.nh.enable` on NixOS), wraps both
+steps and prints diffs in its own format: `nh os build /etc/nixos` builds
+`./result`, `nh os switch /etc/nixos` applies it, `nh home switch` does the
+same for Home Manager, and `nh clean all --keep 3` prunes old generations.
 
 ## 3. Apply
 
@@ -126,6 +139,7 @@ The other actions do some of those steps:
 | Command | Builds | New generation | Running system changes | Next boot uses it |
 | --- | --- | --- | --- | --- |
 | `nixos-rebuild build` | yes, as `./result` | no | no | no |
+| `sudo nixos-rebuild dry-activate` | yes | no | no (prints what activation would change) | no |
 | `sudo nixos-rebuild test` | yes | no | yes | no |
 | `sudo nixos-rebuild boot` | yes | yes | no | yes |
 | `sudo nixos-rebuild switch` | yes | yes | yes | yes |
@@ -133,6 +147,12 @@ The other actions do some of those steps:
 `test` is the cautious option: if the change breaks something, a reboot
 brings back the previous system. Details:
 [Changing the configuration](%%nixos-manual-changing-config%%).
+
+> [!NOTE]
+> If `/etc/nixos` (or your config repo) is a Git repository, flakes ignore
+> untracked files until you stage them with `git add`. To test an untracked
+> local draft without staging it first, prefix the flake path with `path:`,
+> for example `nixos-rebuild build --flake path:.#my-laptop`.
 
 ## Generations: how undo works
 
@@ -244,6 +264,8 @@ boot menu can be limited with `boot.loader.systemd-boot.configurationLimit`
 check an option        nix eval /etc/nixos#nixosConfigurations.HOST.config.OPTION
 explore the config     nixos-rebuild repl
 who set an option      options.OPTION.definitionsWithLocations   (in the repl)
+test untracked draft   nixos-rebuild build --flake path:.#HOST
+preview activation     sudo nixos-rebuild dry-activate (services to start/stop, no changes)
 build only             nixos-rebuild build            (./result, no changes)
 what would change      nix store diff-closures /run/current-system ./result
 try until reboot       sudo nixos-rebuild test

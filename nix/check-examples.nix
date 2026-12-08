@@ -54,13 +54,19 @@ let
   ) examples;
 
   # A value or error expectation, never both. Neither is allowed only for files
-  # a transcript in the same folder uses: flake.nix (`.#…` refers to it), files
-  # the transcript mentions (e.g. a NixOS configuration.nix evaluated there),
-  # and, repeatedly, files a used file mentions (e.g. the modules it imports).
-  # No unverified examples.
+  # a transcript in the same folder uses: any file inside a flake folder that
+  # has transcripts (including nested hosts/, users/, pkgs/ trees), or in a
+  # non-flake folder files the transcript mentions and, repeatedly, files a
+  # used file mentions. No unverified examples.
   usedByTranscript =
     e:
     let
+      parts = lib.splitString "/" (rel e);
+      top = root + "/${builtins.head parts}";
+      inCheckedFlake =
+        builtins.length parts >= 2
+        && lib.pathExists (top + "/flake.nix")
+        && lib.any (t: dirOf t == top) transcripts;
       inFolder = lib.filter (p: dirOf p == dirOf e);
       folderExamples = inFolder examples;
       folderTranscripts = inFolder transcripts;
@@ -75,7 +81,7 @@ let
         in
         if more == [ ] then used else grow (used ++ more);
     in
-    folderTranscripts != [ ] && lib.elem e (grow seeds);
+    inCheckedFlake || (folderTranscripts != [ ] && lib.elem e (grow seeds));
   badExpectations = lib.filter (
     e: if has e valueSuffix then hasError e else !hasError e && !usedByTranscript e
   ) examples;

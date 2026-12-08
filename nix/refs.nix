@@ -42,6 +42,11 @@ in
   nixos-manual-assertions = "${nixosManual}#sec-assertions";
   nixos-manual-mkif = "${nixosManual}#sec-option-definitions-delaying-conditionals";
   nixos-option-set-flake-registry = "${nixosManual}options#opt-nixpkgs.flake.setFlakeRegistry";
+  nixos-option-nix-ld = "${nixosManual}options#opt-programs.nix-ld.enable";
+  nixos-option-nix-registry = "${nixosManual}options#opt-nix.registry";
+  nixos-option-nix-path = "${nixosManual}options#opt-nix.nixPath";
+  nixos-option-substituters = "${nixosManual}options#opt-nix.settings.substituters";
+  nixos-option-config-revision = "${nixosManual}options#opt-system.configurationRevision";
   nixos-manual-tests = "${nixosManual}#sec-nixos-tests";
   nixos-manual-writing-tests = "${nixosManual}#sec-writing-nixos-tests";
   nixos-manual-test-machine-objects = "${nixosManual}#ssec-machine-objects";
@@ -70,6 +75,7 @@ in
   nix-manual-builtin-trace = "${nixManual}language/builtins.html#builtins-trace";
   nix-manual-builtin-deepseq = "${nixManual}language/builtins.html#builtins-deepSeq";
   nix-manual-builtin-throw = "${nixManual}language/builtins.html#builtins-throw";
+  nix-manual-builtin-tryeval = "${nixManual}language/builtins.html#builtins-tryEval";
   nix-manual-builtin-break = "${nixManual}language/builtins.html#builtins-break";
   nix-manual-flake = "${nixManual}command-ref/new-cli/nix3-flake.html";
   nix-manual-registry = "${nixManual}command-ref/new-cli/nix3-registry.html";
@@ -94,6 +100,9 @@ in
   nix-manual-store-diff-closures = "${nixManual}command-ref/new-cli/nix3-store-diff-closures.html";
   nix-manual-profile-diff-closures = "${nixManual}command-ref/new-cli/nix3-profile-diff-closures.html";
   nix-manual-develop = "${nixManual}command-ref/new-cli/nix3-develop.html";
+  nix-manual-shell = "${nixManual}command-ref/new-cli/nix3-shell.html";
+  nix-manual-nix-shell = "${nixManual}command-ref/nix-shell.html";
+  nix-manual-copy = "${nixManual}command-ref/new-cli/nix3-copy.html";
   nix-manual-profile-add = "${nixManual}command-ref/new-cli/nix3-profile-add.html";
   nix-manual-profiles = "${nixManual}package-management/profiles.html";
   nix-manual-profile-rollback = "${nixManual}command-ref/new-cli/nix3-profile-rollback.html";
@@ -120,6 +129,8 @@ in
   nixpkgs-manual-overlays-argument = "${nixpkgsManual}#sec-overlays-argument";
   nixpkgs-manual-run-tests = "${nixpkgsManual}#function-library-lib.debug.runTests";
   nixpkgs-manual-throw-test-failures = "${nixpkgsManual}#function-library-lib.debug.throwTestFailures";
+  nixpkgs-manual-eval-modules = "${nixpkgsManual}#module-system-lib-evalModules";
+  nixpkgs-manual-fileset = "${nixpkgsManual}#sec-functions-library-fileset";
   nixpkgs-manual-lib-debug = "${nixpkgsManual}#sec-functions-library-debug";
   nixpkgs-manual-stdenv-dependencies = "${nixpkgsManual}#ssec-stdenv-dependencies";
   nixpkgs-manual-strict-deps = "${nixpkgsManual}#var-stdenv-strictDeps";
@@ -127,6 +138,14 @@ in
   nixpkgs-manual-make-bin-path = "${nixpkgsManual}#function-library-lib.strings.makeBinPath";
   nixpkgs-manual-write-shell-application = "${nixpkgsManual}#trivial-builder-writeShellApplication";
   nixpkgs-manual-auto-patchelf-hook = "${nixpkgsManual}#setup-hook-autopatchelfhook";
+  nixpkgs-manual-symlink-join = "${nixpkgsManual}#trivial-builder-symlinkJoin";
+  nixpkgs-manual-wrapgappshook3 = "${nixpkgsManual}#ssec-gnome-hooks-wrapgappshook3";
+  nixpkgs-manual-python-overrides = "${nixpkgsManual}#overriding-python-packages";
+  nixpkgs-manual-packages-from-dir = "${nixpkgsManual}#function-library-lib.filesystem.packagesFromDirectoryRecursive";
+  nixpkgs-manual-fetchfromgithub = "${nixpkgsManual}#fetchfromgithub";
+  nixpkgs-manual-substitute-in-place = "${nixpkgsManual}#fun-substituteInPlace";
+  nixpkgs-manual-rust = "${nixpkgsManual}#compiling-rust-applications-with-cargo";
+  nixpkgs-source-modules = "https://github.com/NixOS/nixpkgs/blob/master/lib/modules.nix";
   nixpkgs-source-auto-patchelf = "https://github.com/NixOS/nixpkgs/blob/master/pkgs/by-name/au/autoPatchelfHook/auto-patchelf.sh";
   nixpkgs-source-stdenv-chapter = "https://github.com/NixOS/nixpkgs/blob/master/doc/stdenv/stdenv.chapter.md";
   nixpkgs-source-make-derivation = "https://github.com/NixOS/nixpkgs/blob/master/pkgs/stdenv/generic/make-derivation.nix";
@@ -139,6 +158,7 @@ in
   hm-manual-nixos-module = "${hmManual}nix-flakes/nixos.html";
   hm-manual-rollbacks = "${hmManual}usage/rollbacks.html";
   hm-manual-collisions = "${hmManual}usage/dotfiles.html#sec-usage-dotfiles-collisions";
+  hm-manual-dotfiles = "${hmManual}usage/dotfiles.html";
   hm-manual-state-version = "${hmManual}usage/upgrading.html#sec-upgrade-release-state-version";
   hm-options = "${hmManual}options.html";
   hm-manual-writing-modules = "${hmManual}writing-modules.html";
@@ -150,4 +170,18 @@ in
   direnv-hook = "https://direnv.net/docs/hook.html";
   nix-direnv = "https://github.com/nix-community/nix-direnv";
   nix-unit = "https://github.com/nix-community/nix-unit";
+  statix = "https://github.com/molybdenumsoftware/statix";
+  deadnix = "https://github.com/astro/deadnix";
+  nixfmt = "https://github.com/NixOS/nixfmt";
+  sops = "https://getsops.io/";
+  sops-nix = "https://github.com/Mic92/sops-nix";
+  age = "https://age-encryption.org/";
+  disko = "https://github.com/nix-community/disko";
+  nixos-anywhere = "https://github.com/nix-community/nixos-anywhere";
+  nix-ld = "https://github.com/nix-community/nix-ld";
+  patchelf = "https://github.com/NixOS/patchelf";
+  rclone = "https://rclone.org";
+  nix-update = "https://github.com/Mic92/nix-update/";
+  crane = "https://github.com/ipetkov/crane";
+  fenix = "https://github.com/nix-community/fenix";
 }

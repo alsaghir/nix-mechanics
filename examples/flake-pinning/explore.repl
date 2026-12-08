@@ -1,0 +1,28 @@
+nix-repl> :lf .
+Added 9 variables.
+_type, inputs, lastModified, lastModifiedDate, narHash, nixosConfigurations, outPath, outputs, sourceInfo
+
+nix-repl> cfg = nixosConfigurations.my-laptop.config
+
+nix-repl> builtins.attrNames cfg.nix.registry
+[
+  "home-manager"
+  "nixpkgs"
+  "self"
+]
+
+nix-repl> cfg.nix.registry.nixpkgs.flake.outPath
+"/nix/store/m3jlxd4kwnzrz3jhkgrb5s64bfvmzjxz-source"
+
+nix-repl> cfg.nix.nixPath
+[
+  "home-manager=flake:home-manager"
+  "nixpkgs=flake:nixpkgs"
+  "self=flake:self"
+]
+
+nix-repl> cfg.nix.settings.flake-registry
+""
+
+nix-repl> cfg.nix.channel.enable
+false

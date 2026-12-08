@@ -139,6 +139,99 @@ An overlay that replaces a package rebuilds everything that depends on it,
 and those aren't in the binary cache either. Replacing `hello` costs
 nothing; replacing `openssl` rebuilds a large part of your system.
 
+## Scaling overlays in practice
+
+Once an overlay grows past one package, four patterns keep it tidy and keep
+your binary cache intact.
+
+`examples/overlays-advanced/pkgs/greet/package.nix`:
+
+```nix
+{{#include ../../examples/overlays-advanced/pkgs/greet/package.nix}}
+```
+
+`examples/overlays-advanced/flake.nix`:
+
+```nix
+{{#include ../../examples/overlays-advanced/flake.nix}}
+```
+
+### 1. Loading a `pkgs/` directory
+
+Instead of listing every custom package in one overlay file, lay them out as
+`pkgs/<name>/package.nix` and load the tree with
+`lib.packagesFromDirectoryRecursive`:
+
+- **`prev.lib`, not `final.lib`**: Nix needs to know the attribute names
+  (`greet`, …) before it can finish building `final`. Reading `lib` from
+  `final` causes [infinite recursion](infinite-recursion.md); reading `prev.lib`
+  breaks the loop.
+- **`inherit (final) callPackage`**: the packages themselves are still called
+  with `final`, so `pkgs/greet/package.nix` automatically receives any
+  overlaid dependency from the rest of your overlay stack.
+- **Upstream-ready layout**: `pkgs/<name>/package.nix` matches Nixpkgs'
+  `pkgs/by-name` convention, so a package can move upstream unchanged and you
+  can delete its directory once Nixpkgs ships it.
+
+### 2. Fetcher-only CA certificates (without busting the cache)
+
+Behind a TLS-intercepting proxy, overriding `pkgs.cacert` globally changes the
+input hash of `cacert`, `git`, `nix`, `python3Packages.certifi`, and everything
+built on them — forcing local rebuilds instead of binary cache hits.
+
+```mermaid
+flowchart LR
+    subgraph G["Global cacert override"]
+        GC["pkgs.cacert overridden"] --> GG["git, nix, certifi hashes change"]
+        GG --> GM["Binary cache misses<br/>(rebuild from source)"]
+    end
+    subgraph F["Fetcher-only override (mkFetcherCaOverlay)"]
+        FC["cacert overridden only on<br/>fetchurl / fetchgit / buildGoModule"] --> FD[".drvPath changes<br/>(uses custom CA to download)"]
+        FD --> FO["Fixed-output .outPath identical<br/>(cache hits preserved)"]
+    end
+```
+
+`mkFetcherCaOverlay` overrides `cacert` only on `fetchurl`, `fetchgit`, and
+`buildGoModule` (where `cacert` feeds only the fixed-output `goModules`
+download). Because fetchers produce **fixed-output derivations** whose store
+paths depend solely on their declared output hash, the downloaded `.outPath`
+stays identical while normal packages keep their upstream hashes.
+
+### 3. Python packages and `meta.broken`
+
+Python packages live inside Python's own package scope, so override them via
+`pythonPackagesExtensions` rather than patching `python3Packages` directly.
+That applies your fix consistently across Python versions:
+
+- Mark temporary workarounds with `# TEMPORARY:` and the upstream issue or PR
+  so you remove them after the next Nixpkgs update.
+- When a package fails only its test suite (`nativeCheckInput`) or is marked
+  broken upstream while its runtime dependencies work, `overridePythonAttrs`
+  can set `doCheck = false;` and `meta = old.meta // { broken = false; };`.
+
+`examples/overlays-advanced/explore.repl`:
+
+```console
+{{#include ../../examples/overlays-advanced/explore.repl}}
+```
+
+- `packages.x86_64-linux.greet.name` resolves `"greet"` from `./pkgs/greet/package.nix`,
+  while `plain ? greet` is `false`.
+- `fPlain.drvPath == fCa.drvPath` is `false` (the fetcher build recipe uses
+  the extra CA certificate), yet `fPlain.outPath == fCa.outPath` is `true` (the
+  fixed-output store path is unchanged).
+- `plain.git.outPath == withCa.git.outPath` stays `true`, whereas a global
+  `cacert` override flips `plain.git.outPath == globalCa.git.outPath` to
+  `false`.
+
+### 4. Host-scoped vs. global overlays
+
+Keep shared package additions and fixes in your global `overlays` list so every
+machine shares the same store paths. Scope machine-specific overlays — such as a
+hybrid-GPU wrapper that points at NixOS's `/run/opengl-driver/...` — to that
+single host's `nixpkgs.overlays` list in your [multi-host configuration](../scaling/multi-host.md),
+so other hosts do not rebuild unrelated packages or take NixOS-only paths.
+
 ## Cheat sheet
 
 ```plaintext
@@ -147,6 +240,9 @@ share it from a flake          overlays.default = import ./overlay.nix;
 use it in a flake              pkgs = import nixpkgs { system = "…"; overlays = [ … ]; };
 use it on NixOS                nixpkgs.overlays = [ (import ./overlay.nix) ];
 try it in the repl             (pkgs.extend (import ./overlay.nix)).PKG
+load pkgs/<name>/package.nix   final: prev: prev.lib.packagesFromDirectoryRecursive { inherit (final) callPackage; directory = ./pkgs; }
+override a Python package      pythonPackagesExtensions = prev.pythonPackagesExtensions ++ [ (_pyFinal: pyPrev: { PKG = pyPrev.PKG.overridePythonAttrs …; }) ];
+extra CA without cache miss    override cacert on fetchurl, fetchgit, buildGoModule only
 ```
 
 ## Learn more
@@ -155,6 +251,10 @@ try it in the repl             (pkgs.extend (import ./overlay.nix)).PKG
   [defining overlays](%%nixpkgs-manual-overlays-definition%%) (`final` and
   `prev`) and [applying them](%%nixpkgs-manual-overlays-argument%%)
   (`overlays`, `nixpkgs.overlays`, `extend`).
+- [`lib.packagesFromDirectoryRecursive`](%%nixpkgs-manual-packages-from-dir%%)
+  for loading a `pkgs/` directory.
+- [Overriding Python packages](%%nixpkgs-manual-python-overrides%%) with
+  `pythonPackagesExtensions` and `overridePythonAttrs`.
 
 ## Next
 

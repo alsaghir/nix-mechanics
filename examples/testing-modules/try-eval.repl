@@ -1,0 +1,19 @@
+nix-repl> :lf .
+Added 10 variables.
+_type, checks, homeManagerModules, inputs, lastModified, lastModifiedDate, narHash, outPath, outputs, sourceInfo
+
+nix-repl> inherit (inputs.nixpkgs) lib
+
+nix-repl> bad = lib.evalModules { modules = [ { options.home.file = lib.mkOption { type = lib.types.attrsOf (lib.types.attrsOf lib.types.anything); default = { }; }; } homeManagerModules.default { myApp.motd = { enable = true; style = "fancy"; }; } ]; }
+
+nix-repl> builtins.tryEval bad.config
+{
+  success = true;
+  value = { ... };
+}
+
+nix-repl> builtins.tryEval (lib.deepSeq bad.config.myApp.motd.style true)
+{
+  success = false;
+  value = false;
+}

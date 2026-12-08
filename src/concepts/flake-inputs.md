@@ -128,18 +128,164 @@ name, such as `inputs.nixpkgs.url = "nixpkgs";`, is looked up, and then only in
 the global registry; the result is written to `flake.lock` like any other
 input.
 
+## Pinning the registry and `NIX_PATH` offline
+
+By default, `nixpkgs.flake.setFlakeRegistry` only pins `nixpkgs` in
+`/etc/nix/registry.json`. Any other flake input (such as `home-manager`),
+unpinned alias (`nix shell some-flake#tool`), or legacy `<nixpkgs>` lookup
+still falls back to the online global registry or channels:
+
+```mermaid
+flowchart TD
+    subgraph Default["Default registry lookup"]
+        direction TB
+        D1["User registry (~/.config/nix/registry.json)"] -->|"miss"| D2["System registry (nixpkgs only)"]
+        D2 -->|"miss"| D3["Global registry (fetches from internet)"]
+    end
+    subgraph Pinned["Pinned offline registry"]
+        direction TB
+        P1["User registry (~/.config/nix/registry.json)"] -->|"miss"| P2["System registry (all flake inputs from flake.lock)"]
+        P2 -->|"miss"| P3["Global registry disabled (fails offline)"]
+    end
+```
+
+To make every registry and `NIX_PATH` lookup resolve strictly from your locked
+inputs, pass `inputs` lexically to a NixOS module with
+`lib.modules.importApply` (instead of `specialArgs`, which would expose
+`inputs` to every module):
+
+`examples/flake-pinning/flake-pinning.nix`:
+
+```nix
+{{#include ../../examples/flake-pinning/flake-pinning.nix}}
+```
+
+{{#tabs }}
+{{#tab name="flake.nix" }}
+
+`examples/flake-pinning/flake.nix`:
+
+```nix
+{{#include ../../examples/flake-pinning/flake.nix}}
+```
+
+{{#endtab }}
+{{#tab name="hardware-configuration.nix" }}
+
+`examples/flake-pinning/hardware-configuration.nix`:
+
+```nix
+{{#include ../../examples/flake-pinning/hardware-configuration.nix}}
+```
+
+{{#endtab }}
+{{#endtabs }}
+
+Evaluate the NixOS configuration in `nix repl` to see what each option resolves
+to:
+
+`examples/flake-pinning/explore.repl`:
+
+```console
+{{#include ../../examples/flake-pinning/explore.repl}}
+```
+
+- `lib.filterAttrs (_: v: lib.isType "flake" v) inputs` keeps only real flake
+  inputs and drops plain sources (`flake = false`), which cannot be registry
+  entries. Because `outputs = { nixpkgs, ... }@inputs:` binds `self` in
+  `inputs` as well, `self` appears alongside `home-manager` and `nixpkgs`.
+- `nix.settings.flake-registry = "";` turns off the global registry so an
+  unpinned alias fails immediately instead of hitting the internet. Use an
+  explicit reference (`nix run github:owner/repo`) when you intentionally want
+  something outside your lock file.
+- `nix.channel.enable = false;` removes `nix-channel` tools and state.
+- `nix.nixPath` derives channel-style entries (`nixpkgs=flake:nixpkgs`, …)
+  from `config.nix.registry`, so legacy commands like `nix-shell -p hello` or
+  `<nixpkgs>` reuse the exact locked store path.
+
+## Non-flake inputs, Git refs, private repos, and multiple systems
+
+Not every dependency is a public GitHub flake:
+
+- **Plain sources (`flake = false`):** When a repository has no `flake.nix`
+  (for example, an upstream patch repo or data assets), mark it
+  `flake = false`:
+
+  ```nix
+  inputs.upstream-patches = {
+    url = "git+https://example.org/patches.git?ref=main";
+    flake = false;
+  };
+  ```
+
+  Nix records the commit and `narHash` in `flake.lock`, so `nix flake update`
+  bumps it without manual `fetchFromGitHub` hashes. In `outputs`, the input is
+  a plain store path (`"${inputs.upstream-patches}/fix.patch"`) with no
+  `packages` or `nixosModules`, and `lib.isType "flake"` filters it out of
+  `nix.registry`.
+- **The `?ref=` gotcha:** With `git+https://…` URLs, some Git servers (such as
+  self-hosted instances or the Arch User Repository) do not advertise a `HEAD`
+  symbolic ref. Without `?ref=`, Nix misreads `HEAD` as a literal branch name
+  and fails to fetch. Add `?ref=main` (or `?ref=master`) explicitly.
+- **Private `git+https://` inputs:** For private repositories, use
+  `git+https://github.com/OWNER/REPO.git` rather than `github:` (which uses the
+  unauthenticated tarball archive API). Nix invokes the `git` CLI to fetch
+  `git+https://` inputs, so Git's credential helper handles authentication —
+  see [Authenticating `git` and private `git+https://` inputs](../scaling/secrets.md#authenticating-git-and-private-githttps-inputs)
+  for wiring a `sops-nix` token into Home Manager's Git configuration.
+- **Multi-system outputs (`forAllSystems`):** `packages`, `devShells`,
+  `checks`, and `formatter` are keyed by system (`packages.<system>.…`), while
+  `nixosConfigurations` and `overlays` are not. Define your supported systems
+  once and map over them with `lib.genAttrs`:
+
+  ```nix
+  let
+    systems = [
+      "x86_64-linux"
+      "aarch64-linux"
+      "aarch64-darwin"
+    ];
+    forAllSystems = nixpkgs.lib.genAttrs systems;
+  in
+  {
+    formatter = forAllSystems (system: nixpkgs.legacyPackages.${system}.nixfmt-tree);
+    devShells = forAllSystems (system: {
+      default = nixpkgs.legacyPackages.${system}.mkShell { };
+    });
+  }
+  ```
+
+  When an output only applies to Linux (such as Linux-only packages or VM
+  checks), filter `systems` with `lib.filter (lib.hasSuffix "-linux") systems`
+  so macOS or ARM Darwin hosts (`aarch64-darwin`) are left out cleanly.
+
 ## Cheat sheet
 
 ```plaintext
-add an input             inputs.NAME.url = "github:OWNER/REPO/BRANCH";
-use it                   outputs = { self, NAME, ... }: …
-see what is locked       nix flake metadata
-lock the newest commit   nix flake update
-look inside an input     nix repl, then :lf . and inputs.NAME
-see the registries       nix registry list
-what nixpkgs# means      nix registry resolve nixpkgs
+add an input                  inputs.NAME.url = "github:OWNER/REPO/BRANCH";
+non-flake source input        inputs.NAME = { url = "git+https://…?ref=main"; flake = false; };
+use it                        outputs = { self, NAME, ... }: …
+multi-system outputs          forAllSystems = nixpkgs.lib.genAttrs [ "x86_64-linux" "aarch64-linux" ];
+see what is locked            nix flake metadata
+lock the newest commit        nix flake update
+look inside an input          nix repl, then :lf . and inputs.NAME
+see the registries            nix registry list
+what nixpkgs# means           nix registry resolve nixpkgs
+pin all flake inputs          nix.registry = lib.mapAttrs (_: v: { flake = v; }) (lib.filterAttrs (_: v: lib.isType "flake" v) inputs);
+disable global registry       nix.settings.flake-registry = "";  nix.channel.enable = false;
+derive NIX_PATH from reg      nix.nixPath = lib.mapAttrsToList (k: _: "${k}=flake:${k}") config.nix.registry;
 ```
 
-More: [`flake.nix` format](%%nix-manual-flake-format%%),
-[Lock files](%%nix-manual-flake-lock-files%%),
-[`nix registry`](%%nix-manual-registry%%).
+## Learn more
+
+- [`flake.nix` format](%%nix-manual-flake-format%%),
+  [Flake references](%%nix-manual-flake-references%%),
+  [Lock files](%%nix-manual-flake-lock-files%%), and
+  [`nix registry`](%%nix-manual-registry%%).
+- NixOS options: [`nix.registry`](%%nixos-option-nix-registry%%),
+  [`nix.nixPath`](%%nixos-option-nix-path%%), and
+  [`nixpkgs.flake.setFlakeRegistry`](%%nixos-option-set-flake-registry%%).
+
+## Next
+
+- [Derivations](derivations.md): what a package actually is before it is built.

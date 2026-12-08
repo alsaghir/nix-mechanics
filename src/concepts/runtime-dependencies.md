@@ -169,19 +169,134 @@ default. Put things in the right list from the start.
   [`auto-patchelf.sh`](%%nixpkgs-source-auto-patchelf%%); the first gets
   `/lib` appended to each package.
 
+## Choosing the right fix
+
+```mermaid
+flowchart TD
+    Q["Missing runtime dependency?"] --> S{"New script?"}
+    S -->|Yes| WSA["writeShellApplication<br/>(runtimeInputs)"]
+    S -->|No| P{"Needs PATH or env vars?"}
+    P -->|Yes| G{"Already wrapped by<br/>wrapGAppsHook3?"}
+    G -->|Yes| GAPP["Append to gappsWrapperArgs<br/>in preFixup"]
+    G -->|No| SJ["symlinkJoin + wrapProgram<br/>(--prefix or --suffix PATH)<br/>+ rewrite .desktop Exec="]
+    P -->|No: prebuilt ELF missing .so| D{"Loaded via dlopen()<br/>inside a .so?"}
+    D -->|No: standard DT_NEEDED| AP["autoPatchelfHook<br/>+ buildInputs"]
+    D -->|Yes| AR["autoPatchelfHook + appendRunpaths<br/>[$ORIGIN, lib.getLib pkg /lib]"]
+```
+
+### `--prefix` vs `--suffix` and `.desktop` files
+
+`wrapProgram` offers two directions for `PATH`:
+
+- `--prefix PATH` puts Nix-provided tools first, so the wrapped program always
+  uses the exact dependency you packaged.
+- `--suffix PATH` puts Nix-provided tools **last** as fallbacks. For an editor
+  that runs language servers or formatters, `--suffix PATH` lets a project's
+  dev shell override those tools while still working outside any project:
+
+```nix
+# Pattern: fallback tools on PATH so a project devShell's version wins
+pkgs.symlinkJoin {
+  name = "neovim-${pkgs.neovim-unwrapped.version}";
+  paths = [ pkgs.neovim-unwrapped ];
+  nativeBuildInputs = [ pkgs.makeWrapper ];
+  postBuild = ''
+    wrapProgram $out/bin/nvim \
+      --suffix PATH : ${lib.makeBinPath fallbackTools}
+  '';
+  meta.mainProgram = "nvim";
+}
+```
+
+When you wrap a GUI application with `symlinkJoin`, `$out/share/applications/*.desktop`
+starts out as symlinks into the original `${pkg}`, so `Exec=${pkg}/bin/...`
+still launches the unwrapped binary. Replace each symlink with a writable copy
+and rewrite the store path with `substituteInPlace`:
+
+```nix
+# Pattern: rewrite .desktop Exec= paths after wrapping a GUI app in symlinkJoin
+postBuild = ''
+  for f in "$out/bin/"*; do
+    [ -f "$f" ] && [ -x "$f" ] || continue
+    wrapProgram "$f" --prefix XDG_DATA_DIRS : "${schemaPaths}"
+  done
+
+  if [ -d "$out/share/applications" ]; then
+    for desktop in "$out/share/applications/"*.desktop; do
+      [ -f "$desktop" ] || continue
+      cp --remove-destination "$(readlink -f "$desktop")" "$desktop"
+      substituteInPlace "$desktop" \
+        --replace-warn "${pkg}/bin/" "$out/bin/"
+    done
+  fi
+'';
+```
+
+### GTK and WebKit apps: `gappsWrapperArgs`, not double-wrapping
+
+Packages built with `wrapGAppsHook3` are already wrapped once. Running
+`wrapProgram` a second time re-wraps the wrapper, changing `argv[0]` seen by
+GTK (or leaving a `.NAME-wrapped` process name). That breaks the match between
+the Wayland/GTK `app_id` and `StartupWMClass` in the `.desktop` file, so the
+desktop loses the application's icon.
+
+Instead of wrapping again, append flags to `gappsWrapperArgs` inside `preFixup`:
+
+```nix
+# Pattern: extend wrapGAppsHook3's wrapper in preFixup (no second wrapProgram)
+my-gtk-app = prev.my-gtk-app.overrideAttrs (old: {
+  preFixup = (old.preFixup or "") + ''
+    gappsWrapperArgs+=(
+      --set-default __EGL_VENDOR_LIBRARY_FILENAMES
+      /run/opengl-driver/share/glvnd/egl_vendor.d/50_mesa.json
+    )
+  '';
+});
+```
+
+### Shared libraries that `dlopen`: `appendRunpaths` and `lib.getLib`
+
+`runtimeDependencies` only patches **executables**. If a bundled `.so` library
+calls `dlopen()` at run time (for example, loading `libssl.so`), `autoPatchelfHook`
+leaves its `RUNPATH` untouched unless you use `appendRunpaths`:
+
+```nix
+# Pattern: patch dlopen()'d libssl inside a bundled shared library (.so)
+my-prebuilt-app = prev.my-prebuilt-app.overrideAttrs (old: {
+  appendRunpaths = (old.appendRunpaths or [ ]) ++ [
+    "$ORIGIN"
+    "${final.lib.getLib final.openssl}/lib"
+  ];
+});
+```
+
+Three details matter here:
+
+- `appendRunpaths` applies to **every** ELF file, including `.so` shared
+  libraries.
+- `autoPatchelfHook` **replaces** the existing `RUNPATH` rather than merging it,
+  so re-add `"$ORIGIN"` whenever bundled sibling `.so` files sit in the same
+  directory.
+- Use `lib.getLib` for multi-output packages such as `openssl`: their default
+  output is `bin`, which has no `lib/` directory.
+
 ## Cheat sheet
 
 ```plaintext
 program on PATH at run time   nativeBuildInputs = [ makeWrapper ];
                               wrapProgram $out/bin/X --prefix PATH : ${lib.makeBinPath [ pkgs.Y ]}
+fallback tools on PATH        wrapProgram $out/bin/X --suffix PATH : ${lib.makeBinPath [ pkgs.Y ]}
+wrap existing package         symlinkJoin { name = …; paths = [ pkg ]; nativeBuildInputs = [ makeWrapper ]; postBuild = …; }
+rewrite .desktop Exec=        cp --remove-destination "$(readlink -f "$d")" "$d" && substituteInPlace "$d" --replace-warn "${pkg}/bin/" "$out/bin/"
+extend wrapGAppsHook3         preFixup = (old.preFixup or "") + "gappsWrapperArgs+=( --set-default VAR VAL )";
 new shell script              writeShellApplication { name; runtimeInputs = [ … ]; text = … }
 PATH value of packages        lib.makeBinPath [ pkgs.a pkgs.b ]
 runs during the build         nativeBuildInputs
 linked / used by the output   buildInputs
 catch wrong placement         strictDeps = true;
 prebuilt binary's libraries   nativeBuildInputs = [ autoPatchelfHook ]; libraries in buildInputs
-dlopen'ed libraries           runtimeDependencies = [ pkg ];   (autoPatchelfHook only)
-extra RPATH directory         appendRunpaths = [ "…" ];        (autoPatchelfHook only)
+dlopen'ed libs in executables runtimeDependencies = [ pkg ];   (autoPatchelfHook only)
+dlopen'ed libs in .so files   appendRunpaths = [ "$ORIGIN" "${lib.getLib pkg}/lib" ];
 is Y really needed at run     nix path-info -r .#X | grep Y
 ```
 
@@ -189,8 +304,11 @@ is Y really needed at run     nix path-info -r .#X | grep Y
 
 - [Specifying dependencies](%%nixpkgs-manual-stdenv-dependencies%%) and
   [`strictDeps`](%%nixpkgs-manual-strict-deps%%).
-- [`makeWrapper` and `wrapProgram`](%%nixpkgs-manual-make-wrapper%%), and
+- [`makeWrapper` and `wrapProgram`](%%nixpkgs-manual-make-wrapper%%),
+  [`symlinkJoin`](%%nixpkgs-manual-symlink-join%%),
+  [`substituteInPlace`](%%nixpkgs-manual-substitute-in-place%%), and
   [`lib.makeBinPath`](%%nixpkgs-manual-make-bin-path%%).
+- [`wrapGAppsHook3`](%%nixpkgs-manual-wrapgappshook3%%) for GTK/GNOME apps.
 - [`writeShellApplication`](%%nixpkgs-manual-write-shell-application%%).
 - [`autoPatchelfHook`](%%nixpkgs-manual-auto-patchelf-hook%%).
 

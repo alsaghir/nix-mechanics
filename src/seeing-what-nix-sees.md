@@ -53,6 +53,12 @@ of `user.nix`. Run the commands below from that folder.
 - `--json` prints JSON, handy with tools like `jq`.
 - `nix flake check` warns about `user` because it only knows standard output
   names, such as `packages`. Evaluating it still works.
+- In a Git repository, flakes only see tracked files. To evaluate an untracked
+  local draft before running `git add`, prefix the path with `path:`, as in
+  `nix eval path:.#user`.
+- To prove a refactor or formatting pass changed no build recipe, compare
+  `.drvPath` before and after; see
+  [Testing Nix code](concepts/testing.md#proving-a-refactor-changed-nothing-drvpath).
 
 `[exit 0]` is the command's exit code (0 means success). Nix doesn't print it;
 it's shown here because the examples are checked against it. In a shell, see
@@ -229,12 +235,62 @@ Older guides use `nix-instantiate --eval user.nix`, the classic command for
 hasn't computed as `<CODE>`; add `--strict` to compute everything. Full
 reference: [`nix-instantiate`](%%nix-manual-instantiate%%).
 
+### Classic and modern commands
+
+| Classic | Modern | Use it for |
+| --- | --- | --- |
+| `nix-shell` | `nix develop` / `nix shell` | Project dev environment / packages on `PATH` |
+| `nix-build` | `nix build` | Build a package to `./result` |
+| `nix-env -iA` | `nix profile add` | Install into your user profile |
+| `nix-instantiate --eval` | `nix eval` | Evaluate an expression or flake output |
+| `nix-collect-garbage` | `nix store gc` | Free unused store paths |
+| `nix-channel` | `nix flake` | Track and update inputs |
+
+{{#tabs }}
+{{#tab name="Ephemeral shells (nix shell / nix run)" }}
+
+Use `nix shell` to put packages on `PATH` for a single shell or command, or
+`nix run` to run a program directly without installing it:
+
+```sh
+nix shell nixpkgs#cowsay nixpkgs#lolcat --command bash -c 'cowsay Hello | lolcat'
+nix run nixpkgs#jq -- --version
+```
+
+Use `nix develop` when you want the build or development environment defined by
+a flake's `devShells` output.
+
+{{#endtab }}
+{{#tab name="Self-contained scripts (nix-shell shebang)" }}
+
+The one place classic `nix-shell` still shines is a standalone, portable
+script that brings its own dependencies in its header:
+
+```sh
+#!/usr/bin/env nix-shell
+#! nix-shell -i bash --pure
+#! nix-shell -p bash cacert curl jq
+#! nix-shell -I nixpkgs=https://github.com/NixOS/nixpkgs/archive/2a601aafdc5605a5133a2ca506a34a3a73377247.tar.gz
+
+curl -fsSL https://api.github.com/repos/NixOS/nix/releases/latest | jq -r .tag_name
+```
+
+- `-i bash` sets the interpreter for the rest of the file.
+- `--pure` hides host tools so the script depends only on what it declared.
+- `-p` lists the packages placed on `PATH` (`cacert` provides TLS certificates for HTTPS).
+- `-I nixpkgs=...` optionally pins a Nixpkgs revision so the script stays reproducible.
+
+{{#endtab }}
+{{#endtabs }}
+
 ## Learn more
 
 - [Evaluation](%%nix-manual-evaluation%%): how and when Nix evaluates, including
   laziness.
 - [The Nix language](%%nix-manual-language%%): every part of the language,
   each part testable with the commands above.
+- [`nix shell`](%%nix-manual-shell%%) and [`nix-shell`](%%nix-manual-nix-shell%%):
+  ephemeral shells and portable shebang scripts.
 
 ## Next
 

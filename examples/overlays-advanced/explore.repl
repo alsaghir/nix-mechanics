@@ -1,0 +1,39 @@
+nix-repl> :lf .
+Added 11 variables.
+_type, inputs, lastModified, lastModifiedDate, lib, narHash, outPath, outputs, overlays, packages, sourceInfo
+
+nix-repl> plain = inputs.nixpkgs.legacyPackages.x86_64-linux
+
+nix-repl> plain ? greet
+false
+
+nix-repl> packages.x86_64-linux.greet.name
+"greet"
+
+nix-repl> packages.x86_64-linux.pythonPosthog.doCheck
+false
+
+nix-repl> packages.x86_64-linux.pythonPosthog.meta.broken
+false
+
+nix-repl> caOverlay = lib.mkFetcherCaOverlay [ (builtins.toFile "corp-ca.pem" "DUMMY") ]
+
+nix-repl> withCa = plain.extend caOverlay
+
+nix-repl> fPlain = plain.fetchurl { url = "https://example.invalid/a"; hash = "sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="; }
+
+nix-repl> fCa = withCa.fetchurl { url = "https://example.invalid/a"; hash = "sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="; }
+
+nix-repl> fPlain.drvPath == fCa.drvPath
+false
+
+nix-repl> fPlain.outPath == fCa.outPath
+true
+
+nix-repl> globalCa = plain.extend (_final: prev: { cacert = prev.cacert.override { extraCertificateFiles = [ (builtins.toFile "corp-ca.pem" "DUMMY") ]; }; })
+
+nix-repl> plain.git.outPath == withCa.git.outPath
+true
+
+nix-repl> plain.git.outPath == globalCa.git.outPath
+false

@@ -1,0 +1,39 @@
+$ nix flake check --no-build
+warning: unknown flake output 'homeManagerModules'
+[exit 0]
+
+$ nix eval --raw .#checks.x86_64-linux.nixfmt.drvPath
+/nix/store/b18mfyk1hcnyi1q06y6f2kkl2cj8na0a-nixfmt-check.drv
+[exit 0]
+
+$ echo "hello" > README.md
+[exit 0]
+
+$ nix eval --raw .#checks.x86_64-linux.nixfmt.drvPath
+/nix/store/b18mfyk1hcnyi1q06y6f2kkl2cj8na0a-nixfmt-check.drv
+[exit 0]
+
+$ sed -i 's/=== \${cfg.greeting} ===/** \${cfg.greeting} **/' module.nix
+[exit 0]
+
+$ nix flake check --no-build
+warning: unknown flake output 'homeManagerModules'
+error:
+       … while checking flake output 'checks'
+         at /nix/store/pdiva0z6dqzxl9wqj8l2qz1n2hf0z4l6-source/flake.nix:52:7:
+           51|
+           52|       checks.x86_64-linux = {
+             |       ^
+           53|         module =
+
+       … while checking the derivation 'checks.x86_64-linux.module'
+         at /nix/store/pdiva0z6dqzxl9wqj8l2qz1n2hf0z4l6-source/flake.nix:53:9:
+           52|       checks.x86_64-linux = {
+           53|         module =
+             |         ^
+           54|           assert disabled.config.home.file == { };
+
+       (stack trace truncated; use '--show-trace' to show the full, detailed trace)
+
+       error: string '"** Hi **\n"' is not equal to string '"=== Hi ===\n"'
+[exit 1]

@@ -158,11 +158,95 @@ Hello from the server
   folder). It is wiped at the next start unless you pass `--keep-machine-state`;
   delete those folders when you are done.
 
+## Testing your real NixOS configuration
+
+Toy `nodes` show that a service starts in isolation, not that your real host's
+firewall, mounts, users, and overlays work together. Instead of copying options
+into the test, import the modules from `nixosConfigurations.<host>` directly.
+
+Pattern (for example `tests/my-server.nix`):
+
+```nix
+{
+  pkgs,
+  nixosConfiguration,
+}:
+pkgs.testers.runNixOSTest {
+  name = "my-server";
+
+  # The real host carries its own package set (with host overlays),
+  # so nodes must be allowed to set nixpkgs.pkgs.
+  node.pkgsReadOnly = false;
+
+  nodes = {
+    my-server = {
+      # Reuse the host's user modules and overlaid pkgs without re-evaluating nixosSystem.
+      imports = nixosConfiguration._module.args.modules;
+      nixpkgs.pkgs = nixosConfiguration.pkgs;
+      virtualisation = {
+        memorySize = 4096;
+        cores = 2;
+        diskSize = 4096;
+      };
+    };
+
+    client = {
+      nixpkgs.pkgs = pkgs;
+      environment.systemPackages = [ pkgs.curl ];
+    };
+  };
+
+  testScript = ''
+    start_all()
+
+    with subtest("SSH rejects password authentication"):
+        my_server.wait_for_unit("sshd.service")
+        client.wait_until_succeeds("ping -c 1 -W 1 my-server", timeout=60)
+        out = client.fail(
+            "ssh -o BatchMode=yes -o StrictHostKeyChecking=no alice@my-server true 2>&1"
+        )
+        assert "Permission denied (publickey)." in out, out
+
+    with subtest("Display manager shows the login screen"):
+        my_server.wait_for_unit("display-manager.service")
+        my_server.wait_until_succeeds("pgrep -u gdm-greeter gnome-shell", timeout=120)
+        my_server.sleep(10)
+        my_server.screenshot("gdm")
+  '';
+}
+```
+
+- `node.pkgsReadOnly = false;` lets each node set `nixpkgs.pkgs = nixosConfiguration.pkgs;`,
+  bringing along the host's overlays and package overrides instead of building
+  against an unpatched `pkgs`.
+- `imports = nixosConfiguration._module.args.modules;` reuses the exact module
+  list passed to `lib.nixosSystem` so any change to your host configuration
+  automatically updates the test.
+- `virtualisation.{memorySize,cores,diskSize}` raises QEMU's defaults (for
+  example when a media server or database refuses to start without several GiB
+  of free RAM or disk).
+- `with subtest("…"):` groups checks in the test log, `machine.fail("…")`
+  asserts that a command **must** fail (and returns its output to inspect), and
+  `machine.screenshot("name")` writes `result/name.png` for inspecting graphical
+  sessions or login greeters. Note that NixOS turns `-` in node names into `_`
+  in Python variables (`my-server` becomes `my_server`).
+- In `flake.nix`, expose the VM check only on the host's own architecture with
+  `lib.optionalAttrs (system == hostConfig.pkgs.stdenv.hostPlatform.system)`.
+
+> [!NOTE]
+> **What the VM test leaves out:** `qemu-vm.nix` replaces physical disk layouts
+> (including `disko` partitions) with a virtual QEMU disk, and a VM has no
+> access to the real machine's SSH host key so `sops-nix` cannot decrypt
+> host-bound secrets. See [Managing secrets with sops-nix](../scaling/secrets.md)
+> for keeping services bootable when secrets are absent.
+
 ## Cheat sheet
 
 ```plaintext
 a test                         pkgs.testers.runNixOSTest { name; nodes.NAME = { … }; testScript = ''…''; }
 as a flake check               checks.SYSTEM.NAME = pkgs.testers.runNixOSTest ./test.nix;
+boot a real host config        node.pkgsReadOnly = false; nodes.host = { imports = cfg._module.args.modules; nixpkgs.pkgs = cfg.pkgs; };
+size VM RAM / CPU / disk       virtualisation = { memorySize = 4096; cores = 2; diskSize = 4096; };
 inspect a machine's config     nix eval .#checks.SYSTEM.NAME.nodes.MACHINE.OPTION
 evaluate without booting       nix flake check --no-build
 run it, with the log           nix build -L .#checks.SYSTEM.NAME
@@ -170,8 +254,11 @@ can this machine run it?       nix config show system-features   (needs kvm, nix
 explore interactively          nix run .#checks.SYSTEM.NAME.driverInteractive
 boot all / one machine         start_all() / MACHINE.start()
 wait for a service / port      MACHINE.wait_for_unit("x.service") / MACHINE.wait_for_open_port(80)
+group checks in logs           with subtest("description"): …
 run once, fail if it fails     output = MACHINE.succeed("command")
+assert command must fail       output = MACHINE.fail("command")
 retry until it succeeds        output = MACHINE.wait_until_succeeds("command")
+capture VM screen              MACHINE.screenshot("name")   (writes result/name.png)
 rerun a passing test           nix build --rebuild -L .#checks.SYSTEM.NAME
 ```
 
