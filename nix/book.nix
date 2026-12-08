@@ -27,14 +27,22 @@ let
   # mdBook reads its settings from MDBOOK_* variables too, so the repository
   # link comes from refs.nix instead of being repeated in book.toml.
   env.MDBOOK_OUTPUT__HTML__GIT_REPOSITORY_URL = refs.repo;
+  # Subpath for GitHub Pages (404.html asset paths); dev shell `mdbook serve` stays at "/".
+  sitePath = "/${baseNameOf refs.repo}";
+  siteUrl = "${sitePath}/";
 in
 {
   inherit env;
-  tools = tools ++ [ assets ];
+  tools = tools ++ [
+    assets
+    pkgs.lychee
+  ];
 
   site = pkgs.stdenvNoCC.mkDerivation {
     name = "nix-mechanics";
-    inherit env;
+    env = env // {
+      MDBOOK_OUTPUT__HTML__SITE_URL = siteUrl;
+    };
 
     src = lib.fileset.toSource {
       root = ../.;
@@ -65,7 +73,8 @@ in
         echo "mdbook reported the problems above" >&2
         exit 1
       fi
-      lychee --offline --include-fragments --no-progress --root-dir "$out" "$out"
+      lychee --offline --include-fragments --no-progress --root-dir "$out" \
+        --remap "^file://$out${sitePath}(/.*)?$ file://$out\$1" "$out"
       runHook postBuild
     '';
 

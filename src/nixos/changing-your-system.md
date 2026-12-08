@@ -139,6 +139,7 @@ The other actions do some of those steps:
 | Command | Builds | New generation | Running system changes | Next boot uses it |
 | --- | --- | --- | --- | --- |
 | `nixos-rebuild build` | yes, as `./result` | no | no | no |
+| `nixos-rebuild build-vm` | yes, `./result/bin/run-*-vm` | no | no (boots in QEMU) | no |
 | `sudo nixos-rebuild dry-activate` | yes | no | no (prints what activation would change) | no |
 | `sudo nixos-rebuild test` | yes | no | yes | no |
 | `sudo nixos-rebuild boot` | yes | yes | no | yes |
@@ -267,6 +268,7 @@ who set an option      options.OPTION.definitionsWithLocations   (in the repl)
 test untracked draft   nixos-rebuild build --flake path:.#HOST
 preview activation     sudo nixos-rebuild dry-activate (services to start/stop, no changes)
 build only             nixos-rebuild build            (./result, no changes)
+try in a QEMU VM       nixos-rebuild build-vm && ./result/bin/run-*-vm
 what would change      nix store diff-closures /run/current-system ./result
 try until reboot       sudo nixos-rebuild test
 apply                  sudo nixos-rebuild switch      (new generation)

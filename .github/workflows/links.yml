@@ -1,0 +1,35 @@
+name: Check external links
+
+on:
+  schedule:
+    # Weekly Monday 07:00 UTC check for dead external docs or manual anchors.
+    - cron: "0 7 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  external-links:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: cachix/install-nix-action@v30
+        with:
+          extra_nix_config: |
+            experimental-features = nix-command flakes
+
+      - name: Build site
+        run: nix build .#packages.x86_64-linux.default
+
+      - name: Check external links with lychee
+        run: |
+          root=$(realpath ./result)
+          nix develop -c lychee \
+            --include-fragments \
+            --no-progress \
+            --max-retries 3 \
+            --retry-wait-time 5 \
+            --root-dir "$root" \
+            --remap "^file://$root/nix-mechanics(/.*)?$ file://$root\$1" \
+            "$root"

@@ -50,6 +50,10 @@
 - [Binary caches and CI pipelines](workflows/binary-caches.md)
 - [Declarative disks and remote install](workflows/disks-and-install.md)
 
+# Reference
+
+- [Command → evaluation map](reference/command-map.md)
+
 # About
 
 - [How examples are verified](about/verified-examples.md)

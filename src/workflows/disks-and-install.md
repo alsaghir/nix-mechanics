@@ -471,5 +471,5 @@ first activation on target            nix shell nixpkgs#nh -c nh os switch . && 
 
 ## Next
 
-- [Nix Mechanics](../index.md): return to the book overview — you have reached
-  the end of the real-world workflows track.
+- [Command → evaluation map](../reference/command-map.md): one-page lookup of
+  which files, outputs, and build stages every Nix command touches.
