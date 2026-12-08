@@ -247,5 +247,5 @@ test modules standalone      lib.evalModules { modules = [ … ]; }
 
 ## Next
 
-- [Testing Nix code](../concepts/testing.md): test your functions and modules
-  automatically with `nix flake check`.
+- [Multi-host and multi-user flakes](multi-host.md): scale modules across
+  machines and accounts with one registry and pure builders.

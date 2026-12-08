@@ -1,0 +1,43 @@
+nix-repl> :lf .
+Added 10 variables.
+_type, homeConfigurations, inputs, lastModified, lastModifiedDate, narHash, nixosConfigurations, outPath, outputs, sourceInfo
+
+nix-repl> hm = homeConfigurations.you.config
+
+nix-repl> hm.xdg.configFile."editor".source
+«derivation /nix/store/l97m1c7wdfc21n0wqk5jw5zyb3kdjr2r-hm_editor.drv»
+
+nix-repl> hm.xdg.configFile."editor".source.buildCommand
+"ln -s /home/you/src/my-config/config/editor $out"
+
+nix-repl> builtins.tryEval homeConfigurations.missingCheckout.config.xdg.configFile."editor".source.outPath
+{
+  success = false;
+  value = false;
+}
+
+nix-repl> hm.home.sessionVariables.SSL_CERT_FILE
+"/home/you/.local/state/ca-bundle.pem"
+
+nix-repl> hm.home.activation.caBundle.after
+[ "writeBoundary" ]
+
+nix-repl> hm.programs.bash.enable
+false
+
+nix-repl> hm.programs.zsh.enable
+true
+
+nix-repl> inputs.nixpkgs.lib.hasInfix "direnv" hm.home.file.".config/home-manager/bash-hook.sh".text
+true
+
+nix-repl> hm.home.activation.bashHook.after
+[ "writeBoundary" ]
+
+nix-repl> sys = nixosConfigurations.my-laptop.config
+
+nix-repl> sys.programs.nix-ld.enable
+true
+
+nix-repl> builtins.length sys.programs.nix-ld.libraries
+125
