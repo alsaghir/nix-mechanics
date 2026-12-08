@@ -38,6 +38,17 @@
 # Structuring configurations
 
 - [Writing modules](scaling/modules.md)
+- [Multi-host and multi-user flakes](scaling/multi-host.md)
+- [Escape hatches](scaling/escape-hatches.md)
+- [Managing secrets with sops-nix](scaling/secrets.md)
+
+# Real-world workflows
+
+- [Garbage collection and GC roots](workflows/gc-roots.md)
+- [Production dev shells and project checks](workflows/project-devshells.md)
+- [Packaging real-world apps](workflows/packaging-apps.md)
+- [Binary caches and CI pipelines](workflows/binary-caches.md)
+- [Declarative disks and remote install](workflows/disks-and-install.md)
 
 # About
 

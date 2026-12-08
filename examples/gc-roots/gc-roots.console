@@ -1,0 +1,32 @@
+$ nix store add ./item
+/nix/store/6yw31kiz5c8b9f2yf5v2gzs1hl9bpvsx-item
+[exit 0]
+
+$ nix-store --gc --print-dead 2>/dev/null
+/nix/store/6yw31kiz5c8b9f2yf5v2gzs1hl9bpvsx-item
+[exit 0]
+
+$ nix build --out-link ./my-root /nix/store/6yw31kiz5c8b9f2yf5v2gzs1hl9bpvsx-item
+[exit 0]
+
+$ nix-store --query --roots /nix/store/6yw31kiz5c8b9f2yf5v2gzs1hl9bpvsx-item
+/home/you/example/my-root -> /nix/store/6yw31kiz5c8b9f2yf5v2gzs1hl9bpvsx-item
+[exit 0]
+
+$ nix-store --gc --print-roots 2>/dev/null
+"/home/you/example/my-root" -> /nix/store/6yw31kiz5c8b9f2yf5v2gzs1hl9bpvsx-item
+[exit 0]
+
+$ nix-store --gc --print-dead 2>/dev/null
+[exit 0]
+
+$ rm ./my-root
+[exit 0]
+
+$ nix-store --gc --print-dead 2>/dev/null
+/nix/store/6yw31kiz5c8b9f2yf5v2gzs1hl9bpvsx-item
+[exit 0]
+
+$ nix store gc
+1 store paths deleted, 0.1 KiB freed
+[exit 0]

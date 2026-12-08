@@ -1,0 +1,37 @@
+$ nix eval --raw .#packages.x86_64-linux.default.version
+0.1.0
+[exit 0]
+
+$ nix eval --raw .#packages.x86_64-linux.default.rustVersion
+1.85
+[exit 0]
+
+$ nix eval --raw .#packages.x86_64-linux.default.src.outPath
+/nix/store/vb7kv1f9v6ppc9q8l8gqvcx22kmarvp0-source
+[exit 0]
+
+$ echo "extra docs" >> README.md
+[exit 0]
+
+$ nix eval --raw .#packages.x86_64-linux.default.src.outPath
+/nix/store/vb7kv1f9v6ppc9q8l8gqvcx22kmarvp0-source
+[exit 0]
+
+$ echo "pub fn extra() -> u32 { 7 }" >> src/lib.rs
+[exit 0]
+
+$ nix eval --raw .#packages.x86_64-linux.default.src.outPath
+/nix/store/w2mj9xfq6lrddwbkl6s4kmy63i4vha20-source
+[exit 0]
+
+$ nix eval --raw .#checks.x86_64-linux.rust-version.buildCommand
+touch $out
+[exit 0]
+
+$ sed -i 's/rust-version = "1.85"/rust-version = "1.84"/' Cargo.toml
+[exit 0]
+
+$ nix eval --raw .#checks.x86_64-linux.rust-version.buildCommand
+echo "Cargo.toml rust-version (1.84) != rust-toolchain.toml channel (1.85.0)" >&2
+exit 1
+[exit 0]

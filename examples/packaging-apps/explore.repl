@@ -1,0 +1,42 @@
+nix-repl> :lf .
+Added 10 variables.
+_type, inputs, lastModified, lastModifiedDate, narHash, outPath, outputs, overlays, packages, sourceInfo
+
+nix-repl> pkgs = inputs.nixpkgs.legacyPackages.x86_64-linux
+
+nix-repl> default1 = pkgs.fetchFromGitHub { owner = "example"; repo = "my-tool"; tag = "v1.0.0"; hash = "sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="; }
+
+nix-repl> default2 = pkgs.fetchFromGitHub { owner = "example"; repo = "my-tool"; tag = "v1.2.0"; hash = "sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="; }
+
+nix-repl> default1.outPath == default2.outPath
+true
+
+nix-repl> named1 = pkgs.fetchFromGitHub { name = "my-tool-1.0.0-source"; owner = "example"; repo = "my-tool"; tag = "v1.0.0"; hash = "sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="; }
+
+nix-repl> named2 = pkgs.fetchFromGitHub { name = "my-tool-1.2.0-source"; owner = "example"; repo = "my-tool"; tag = "v1.2.0"; hash = "sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="; }
+
+nix-repl> named1.outPath == named2.outPath
+false
+
+nix-repl> pkg = packages.x86_64-linux.my-tool
+
+nix-repl> pkg.name
+"my-tool-1.2.0"
+
+nix-repl> pkg.src.name
+"my-tool-1.2.0-source"
+
+nix-repl> pkg.strictDeps
+true
+
+nix-repl> map (d: d.name) pkg.desktopItems
+[ "my-tool.desktop" ]
+
+nix-repl> pkg.versionCheckProgram
+"/1rz4g4znpzjwh1xymhjpm42vipw92pr73vdgl6xs1hycac8kf2n9/bin/my-tool-cli"
+
+nix-repl> pkg.doInstallCheck
+true
+
+nix-repl> pkg.passthru.updateScript
+[ "/nix/store/xk7vari8d31fn7pra10i5ai9xfmsddrf-nix-update-1.17.0/bin/nix-update" ]
