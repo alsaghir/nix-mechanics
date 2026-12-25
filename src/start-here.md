@@ -229,7 +229,7 @@ for **seeing what Nix sees** instead of guessing.
 
 ## Next
 
-This page and the next two are the **foundations**, the same for everyone.
+This page and the next three are the **foundations**, the same for everyone.
 After them, you pick a track: [NixOS](nixos/index.md) or
 [Nix on another distro / WSL](other-distro/index.md).
 

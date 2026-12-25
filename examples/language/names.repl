@@ -1,0 +1,34 @@
+nix-repl> let b = a * 2; a = 1; in a + b
+3
+
+nix-repl> rec { a = 1; b = a * 2; }
+{
+  a = 1;
+  b = 2;
+}
+
+nix-repl> let unused = throw "never computed"; in "fine"
+"fine"
+
+nix-repl> tools = { git = "git-2"; jq = "jq-1"; }
+
+nix-repl> let name = "Ada"; in { inherit name; }
+{ name = "Ada"; }
+
+nix-repl> { inherit (tools) git jq; }
+{
+  git = "git-2";
+  jq = "jq-1";
+}
+
+nix-repl> let inherit (tools) git; in git
+"git-2"
+
+nix-repl> with tools; [ git jq ]
+[
+  "git-2"
+  "jq-1"
+]
+
+nix-repl> let git = "mine"; in with tools; git
+"mine"

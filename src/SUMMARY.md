@@ -6,6 +6,7 @@
 
 - [Start here](start-here.md)
 - [Seeing what Nix sees](seeing-what-nix-sees.md)
+- [Reading Nix code](reading-nix-code.md)
 - [Reading errors and tracing](reading-errors.md)
 
 # Nix on another distro / WSL
@@ -24,6 +25,7 @@
 # Concepts
 
 - [Flake inputs](concepts/flake-inputs.md)
+- [Paths, strings and the store](concepts/paths-and-strings.md)
 - [Derivations](concepts/derivations.md)
 - [Packages with mkDerivation](concepts/mkderivation.md)
 - [Debugging a build](concepts/debugging-builds.md)

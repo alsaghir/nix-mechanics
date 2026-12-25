@@ -1,0 +1,18 @@
+$ nix repl --file <nixpkgs>
+nix-repl> "${hello}/bin/hello"
+"/nix/store/dcg4mi1h810kl0q5skk995b8nb2idg1g-hello-2.12.3/bin/hello"
+
+nix-repl> :p builtins.getContext "${hello}/bin/hello"
+{
+  "/nix/store/akl8fc0p7s3pyvsv6v3wzzj3kq3wawx4-hello-2.12.3.drv" = {
+    outputs = [ "out" ];
+  };
+}
+
+nix-repl> :p builtins.getContext "${./greeting.txt}"
+{
+  "/nix/store/98pwajww17hjnbsr98yq1ldqhqqv804m-greeting.txt" = { path = true; };
+}
+
+nix-repl> builtins.getContext (toString ./greeting.txt)
+{ }

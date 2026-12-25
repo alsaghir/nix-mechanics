@@ -288,4 +288,5 @@ derive NIX_PATH from reg      nix.nixPath = lib.mapAttrsToList (k: _: "${k}=flak
 
 ## Next
 
-- [Derivations](derivations.md): what a package actually is before it is built.
+- [Paths, strings and the store](paths-and-strings.md): how files and packages
+  become inputs of a build.

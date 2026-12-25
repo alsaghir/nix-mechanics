@@ -1,0 +1,23 @@
+nix-repl> ./greeting.txt
+/home/you/example/greeting.txt
+
+nix-repl> :t ./greeting.txt
+a path
+
+nix-repl> :t "./greeting.txt"
+a string
+
+nix-repl> ./. + "/greeting.txt"
+/home/you/example/greeting.txt
+
+nix-repl> toString ./greeting.txt
+"/home/you/example/greeting.txt"
+
+nix-repl> "${./greeting.txt}"
+"/nix/store/98pwajww17hjnbsr98yq1ldqhqqv804m-greeting.txt"
+
+nix-repl> builtins.readFile ./greeting.txt
+"Hello from a file\n"
+
+nix-repl> "${./missing.txt}"
+error: path '/home/you/example/missing.txt' does not exist

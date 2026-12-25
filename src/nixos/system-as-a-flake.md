@@ -1,8 +1,9 @@
 # Your system as a flake
 
 This page assumes the foundations:
-[Start here](../start-here.md), [Seeing what Nix sees](../seeing-what-nix-sees.md)
-and [Reading errors and tracing](../reading-errors.md).
+[Start here](../start-here.md), [Seeing what Nix sees](../seeing-what-nix-sees.md),
+[Reading Nix code](../reading-nix-code.md) and
+[Reading errors and tracing](../reading-errors.md).
 [Your first flake](../other-distro/first-flake.md) explains flakes in general;
 this page applies them to NixOS.
 

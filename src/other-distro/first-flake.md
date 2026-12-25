@@ -1,8 +1,9 @@
 # Your first flake
 
 This page assumes the foundations:
-[Start here](../start-here.md), [Seeing what Nix sees](../seeing-what-nix-sees.md)
-and [Reading errors and tracing](../reading-errors.md).
+[Start here](../start-here.md), [Seeing what Nix sees](../seeing-what-nix-sees.md),
+[Reading Nix code](../reading-nix-code.md) and
+[Reading errors and tracing](../reading-errors.md).
 
 A **flake** is a folder with a `flake.nix` file in it. That file says two
 things:

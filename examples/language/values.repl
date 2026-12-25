@@ -1,0 +1,48 @@
+nix-repl> { name = "Ada"; admin = true; age = 36; }
+{
+  admin = true;
+  age = 36;
+  name = "Ada";
+}
+
+nix-repl> { address.city = "Paris"; } == { address = { city = "Paris"; }; }
+true
+
+nix-repl> user = { name = "Ada"; admin = true; }
+
+nix-repl> user.name
+"Ada"
+
+nix-repl> user.email or "none"
+"none"
+
+nix-repl> user ? email
+false
+
+nix-repl> user // { admin = false; }
+{
+  admin = false;
+  name = "Ada";
+}
+
+nix-repl> :p { a = { x = 1; y = 2; }; } // { a = { x = 9; }; }
+{
+  a = { x = 9; };
+}
+
+nix-repl> [ 1 "two" user.name ] ++ [ 4 ]
+[
+  1
+  "two"
+  "Ada"
+  4
+]
+
+nix-repl> "Hello, ${user.name}"
+"Hello, Ada"
+
+nix-repl> "2 + 2 = ${toString (2 + 2)}"
+"2 + 2 = 4"
+
+nix-repl> if user.admin then "root" else "guest"
+"root"

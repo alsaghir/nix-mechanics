@@ -1,8 +1,9 @@
 # NixOS
 
 This track assumes the foundations:
-[Start here](../start-here.md), [Seeing what Nix sees](../seeing-what-nix-sees.md)
-and [Reading errors and tracing](../reading-errors.md).
+[Start here](../start-here.md), [Seeing what Nix sees](../seeing-what-nix-sees.md),
+[Reading Nix code](../reading-nix-code.md) and
+[Reading errors and tracing](../reading-errors.md).
 
 On NixOS, the system itself (packages, services, users, boot) is built from
 your configuration in `/etc/nixos`. You don't change the system by hand: you

@@ -294,5 +294,4 @@ curl -fsSL https://api.github.com/repos/NixOS/nix/releases/latest | jq -r .tag_n
 
 ## Next
 
-- [Reading errors and tracing](reading-errors.md): what to do when evaluation
-  fails.
+- [Reading Nix code](reading-nix-code.md): the syntax, in small examples.

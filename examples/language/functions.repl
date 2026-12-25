@@ -1,0 +1,76 @@
+nix-repl> double = x: x * 2
+
+nix-repl> double 4
+8
+
+nix-repl> double 4 + 1
+9
+
+nix-repl> double (4 + 1)
+10
+
+nix-repl> [ double 4 ]
+[
+  «lambda double @ «string»:1:10»
+  4
+]
+
+nix-repl> [ (double 4) ]
+[ 8 ]
+
+nix-repl> add = a: b: a + b
+
+nix-repl> add 1 2
+3
+
+nix-repl> map (add 10) [ 1 2 ]
+[
+  11
+  12
+]
+
+nix-repl> greet = import ./greet.nix
+
+nix-repl> greet { name = "Ada"; }
+"Hello, Ada!"
+
+nix-repl> greet { name = "Ada"; punctuation = "?"; }
+"Hello, Ada?"
+
+nix-repl> greet { }
+error:
+       … from call site
+         at «string»:1:1:
+            1| greet { }
+             | ^
+
+       error: function 'anonymous lambda' called without required argument 'name'
+       at /home/you/example/greet.nix:1:1:
+            1| {
+             | ^
+            2|   name,
+
+nix-repl> greet { name = "Ada"; age = 36; }
+error:
+       … from call site
+         at «string»:1:1:
+            1| greet { name = "Ada"; age = 36; }
+             | ^
+
+       error: function 'anonymous lambda' called with unexpected argument 'age'
+       at /home/you/example/greet.nix:1:1:
+            1| {
+             | ^
+            2|   name,
+       Did you mean name?
+
+nix-repl> builtins.functionArgs greet
+{
+  name = false;
+  punctuation = true;
+}
+
+nix-repl> open = { name, ... }@args: "${name} and ${toString (builtins.length (builtins.attrNames args))} attributes"
+
+nix-repl> open { name = "Ada"; age = 36; }
+"Ada and 2 attributes"

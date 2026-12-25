@@ -1,8 +1,9 @@
 # Nix on another distro / WSL
 
 This track assumes the foundations:
-[Start here](../start-here.md), [Seeing what Nix sees](../seeing-what-nix-sees.md)
-and [Reading errors and tracing](../reading-errors.md).
+[Start here](../start-here.md), [Seeing what Nix sees](../seeing-what-nix-sees.md),
+[Reading Nix code](../reading-nix-code.md) and
+[Reading errors and tracing](../reading-errors.md).
 
 Here Nix runs **next to** your distribution. It keeps everything it builds in
 `/nix/store` and leaves your distribution's packages alone; your distribution
