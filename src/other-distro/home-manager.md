@@ -149,6 +149,26 @@ Hello from home-manager
 - `home-manager uninstall` removes the files and packages home-manager put
   there, and leaves `home.nix` alone.
 
+## On another distro or WSL
+
+Programs from Nix live outside the folders your distribution looks in. One
+option in `home.nix` connects the two:
+
+```nix
+targets.genericLinux.enable = true;
+```
+
+- It adds your profile's `share` folder to `XDG_DATA_DIRS`, next to
+  `/usr/share`, so your desktop finds the launchers and icons of programs
+  installed by home-manager.
+- It loads Nix and home-manager's session variables in the shells home-manager
+  manages (`programs.bash.enable`, `programs.zsh.enable`).
+- It checks the graphics drivers. Programs from Nix can't use your
+  distribution's, so if a switch prints a `sudo …/non-nixos-gpu-setup` command,
+  run it. See [GPU on non-NixOS systems](%%hm-manual-gpu%%).
+
+Leave it out on NixOS, which already does all of this.
+
 ## On NixOS
 
 The steps above work on NixOS too. Or you make home-manager part of the
@@ -228,6 +248,7 @@ a file is in the way         home-manager switch -b backup --flake .
 check before switching       nix eval .#homeConfigurations.USER.config.OPTION
 list / undo                  home-manager generations / home-manager switch --rollback
 remove home-manager          home-manager uninstall
+on another distro            targets.genericLinux.enable = true;
 on NixOS                     home-manager.users.USER = ./home.nix;   (module)
 ```
 

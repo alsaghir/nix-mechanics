@@ -224,8 +224,8 @@ in
 
   # Ensure ~/.ssh exists with 0700 before sops-nix writes keys into it.
   home.activation.ensureSshDir = lib.hm.dag.entryBefore [ "sops-nix" ] ''
-    $DRY_RUN_CMD mkdir -p $VERBOSE_ARG "${sshDir}"
-    $DRY_RUN_CMD chmod 0700 "${sshDir}"
+    run mkdir -p $VERBOSE_ARG "${sshDir}"
+    run chmod 0700 "${sshDir}"
   '';
 }
 ```

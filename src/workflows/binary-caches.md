@@ -89,6 +89,26 @@ in
 > [!NOTE]
 > Use separate bucket credentials for hosts and CI: a **read-only** key in `nixos/core/binary-cache.yaml` (shared with every host) and a **read-write** key plus `cache_signing_key` in `.github/secrets.yaml` (encrypted only to CI and your workstation). If a host lacks bucket credentials, the private substituter fails and Nix falls back to building locally.
 
+### On a machine that isn't NixOS
+
+There is no `nix.settings` for the system there, and the daemon ignores a cache
+or key that an ordinary user adds in `~/.config/nix/nix.conf`. Add both as root,
+to `/etc/nix/nix.conf` (with Determinate Nix, to `/etc/nix/nix.custom.conf`):
+
+```ini
+extra-substituters = s3://my-nix-cache?endpoint=s3.example.invalid&region=us-east-005&priority=60
+extra-trusted-public-keys = my-cache-1:EXAMPLEPUBLICKEY=
+```
+
+Then run `sudo systemctl restart nix-daemon`. The daemon does the downloading,
+so it also needs the bucket credentials: `sudo systemctl edit nix-daemon` and
+set the same `EnvironmentFile` as above.
+
+To let each user decide instead, write `extra-trusted-substituters` in place of
+`extra-substituters`: users then turn the cache on with `extra-substituters` in
+their own `nix.conf`. Don't add yourself to `trusted-users` for this; it is
+[equivalent to root access](%%nix-manual-trusted-users%%).
+
 ## 2. The CI upload pipeline
 
 Instead of pushing every store path in a system closure — which would re-upload gigabytes of `glibc`, `systemd`, and `nixpkgs` packages already hosted on `cache.nixos.org` — the pipeline builds all outputs, inspects their closures, filters out sources and upstream paths, signs only the missing derivations, and uploads in crash-safe order:
@@ -302,8 +322,8 @@ jobs:
   ci:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: cachix/install-nix-action@v30
+      - uses: actions/checkout@v7
+      - uses: cachix/install-nix-action@v32
       - name: Run CI
         env:
           SOPS_AGE_KEY: ${{ secrets.SOPS_AGE_KEY }}
@@ -327,7 +347,7 @@ jobs:
 
 ### Filtering out sources and upstream paths
 
-`nix path-info --recursive --json --json-format 1` pins the JSON schema to a map from store path to metadata (`ca`, `narHash`, `narSize`, `references`).
+`nix path-info --recursive --json --json-format 1` pins the JSON schema to a map from store path to metadata (`ca`, `narHash`, `narSize`, `references`). It needs Nix 2.33 or newer.
 
 - **Drop fixed-output derivations (`ca != null`):** Source tarballs (`fetchFromGitHub`, `fetchurl`, crate vendoring) are content-addressed (`ca != null`). Hosts substituting the compiled output never need the source tarball unless they rebuild locally, so `select(.value.ca == null)` skips them.
 - **Probe `cache.nixos.org` in parallel:** Calling `nix path-info --store https://cache.nixos.org` once per path is slow on closures of thousands of paths. Running `curl` over 32 workers (`xargs -P 32`) checks `<32-char-hash>.narinfo` in seconds: HTTP `200` skips, `404` queues for upload, and any unexpected status aborts the run instead of uploading upstream paths on a transient network error.

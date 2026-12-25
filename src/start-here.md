@@ -86,7 +86,22 @@ Requires macOS %%nix-install-macos-min%% or newer. In Terminal:
 {{#endtab }}
 {{#tab name="Windows" }}
 
-Use WSL2 with systemd enabled, then run the Linux command inside it:
+Use WSL2 with [systemd](%%wsl-systemd%%), which runs the Nix daemon. Inside
+WSL, check that this prints `systemd`:
+
+```sh
+ps -p 1 -o comm=
+```
+
+If it prints something else, add this to `/etc/wsl.conf`, run `wsl --shutdown`
+in PowerShell, and open WSL again:
+
+```ini
+[boot]
+systemd=true
+```
+
+Then run the Linux command inside WSL:
 
 ```sh
 %%nix-install-cmd-linux%%

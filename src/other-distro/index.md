@@ -18,6 +18,17 @@ All of them start from a `flake.nix`.
 > Nix also runs on macOS and on ARM machines, and the commands are the same.
 > The examples on this site are only run and checked on x86_64 Linux.
 
+## On WSL2
+
+Everything in this track works the same inside WSL2, once
+[systemd is on](../start-here.md). Two things differ:
+
+- **Keep your projects in the Linux file system** (`~/…`), not under `/mnt/c`.
+  Every file access there crosses over to Windows, which makes Git, Nix and
+  direnv [much slower](%%wsl-file-performance%%).
+- **NixOS VM tests need `/dev/kvm`**. Windows 11 provides it by default; see
+  [what the builder needs](../concepts/nixos-tests.md#what-the-builder-needs).
+
 ## In this track
 
 1. [Your first flake](first-flake.md): a minimal `flake.nix` you

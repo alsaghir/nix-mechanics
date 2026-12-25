@@ -26,7 +26,7 @@ sequenceDiagram
     Note over W: Add host + disko.nix to flake, git add -A, nix eval ...drvPath
     W->>T: nixos-anywhere --flake .#my-server root@IP
     Note over T: Formats disk (disko), installs NixOS, reboots
-    W->>T: ssh root@my-server passwd alice
+    W->>T: ssh -t root@my-server passwd alice
     Note over T: ssh-to-age + age-keygen -> add public keys to .sops.yaml
     Note over W: sops updatekeys + git push
     Note over T: git pull + nh os switch + nh home switch
@@ -402,10 +402,11 @@ your new NixOS installation.
 Once the target boots into the installed system (with SSH enabled and your
 workstation's SSH key authorized):
 
-1. **Set the user password** over SSH:
+1. **Set the user password** over SSH (`-t` gives `passwd` a terminal, so it
+   can hide what you type):
 
    ```sh
-   ssh root@my-server.local passwd alice
+   ssh -t root@my-server.local passwd alice
    ```
 
 2. **Generate and read the target's `age` keys** on `my-server` (private halves
@@ -451,7 +452,7 @@ generate hardware config (no mounts)  ssh root@IP nixos-generate-config --no-fil
 list persistent disk IDs              ssh root@IP ls -l /dev/disk/by-id/
 verify flake eval before wiping       git add -A && nix eval --raw .#nixosConfigurations.HOST.config.system.build.toplevel.drvPath
 remote partition + install + reboot   nix run github:nix-community/nixos-anywhere -- --flake .#HOST root@IP
-set user password on new host         ssh root@HOST.local passwd USER
+set user password on new host         ssh -t root@HOST.local passwd USER
 host SSH key as age recipient         ssh-to-age < /etc/ssh/ssh_host_ed25519_key.pub
 generate user age key on host         age-keygen -o ~/.config/sops/age/keys.txt
 re-encrypt secrets for new host       sops updatekeys path/to/secrets.yaml

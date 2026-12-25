@@ -70,10 +70,10 @@ $ nix config show system-features
 benchmark big-parallel kvm nixos-test
 ```
 
-Without `kvm` in that list (for example in a VM or WSL without nested
-virtualisation), Nix refuses to build the test. This was run by hand, on a
-small derivation that needs the same two features, with `system-features` set
-to `benchmark` only:
+WSL2 has `/dev/kvm` by default on Windows 11, but not on Windows 10. Without
+`kvm` in that list (for example in a VM without nested virtualisation), Nix
+refuses to build the test. This was run by hand, on a small derivation that
+needs the same two features, with `system-features` set to `benchmark` only:
 
 ```console
 error: Cannot build '/nix/store/…-needs-kvm.drv'.

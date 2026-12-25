@@ -60,7 +60,13 @@ that file is a read-only symlink, even when you only wanted to set one default.
 Instead of managing `~/.config/<file>` directly, drop a package into
 `home.packages` with `pkgs.writeTextDir "etc/xdg/<file>"`:
 
-- Home Manager puts your profile's `etc/xdg` directory on `XDG_CONFIG_DIRS`.
+- NixOS puts your profile's `etc/xdg` directory on `XDG_CONFIG_DIRS`. On another
+  distro nothing does, so the file is installed but never read until you add:
+
+  ```nix
+  xdg.systemDirs.config = [ "${config.home.profileDirectory}/etc/xdg" "/etc/xdg" ];
+  ```
+
 - Under the XDG Base Directory specification, apps read `~/.config/<file>`
   first and fall back to `XDG_CONFIG_DIRS` for defaults.
 - In `writable.nix` above, `etc/xdg/ktrashrc` supplies `UseSizeLimit = false`
@@ -209,7 +215,7 @@ Evaluate the outputs in `nix repl`:
 ```plaintext
 writable config symlink       config.lib.file.mkOutOfStoreSymlink "${cfg.checkout}/config/${path}"
 guard missing checkout path   lib.throwIf (cfg.checkout == null) "message" target
-XDG fallback without locking  home.packages = [ (pkgs.writeTextDir "etc/xdg/app.rc" text) ];
+XDG fallback without locking  home.packages = [ (pkgs.writeTextDir "etc/xdg/app.rc" text) ];   (+ xdg.systemDirs.config off NixOS)
 immutable + runtime bundle    runCommand base -> writeShellApplication (mktemp + mv -f) -> writeBoundary
 enable unpatched ELF shim     programs.nix-ld.enable = true;
 reuse FHS library lists       (pkgs.appimageTools.defaultFhsEnvArgs.multiPkgs pkgs) ++ (pkgs.steam-run.args.multiPkgs pkgs)

@@ -205,7 +205,7 @@ That applies your fix consistently across Python versions:
 
 - Mark temporary workarounds with `# TEMPORARY:` and the upstream issue or PR
   so you remove them after the next Nixpkgs update.
-- When a package fails only its test suite (`nativeCheckInput`) or is marked
+- When a package fails only its test suite (`nativeCheckInputs`) or is marked
   broken upstream while its runtime dependencies work, `overridePythonAttrs`
   can set `doCheck = false;` and `meta = old.meta // { broken = false; };`.
 

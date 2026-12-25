@@ -294,9 +294,10 @@ bundle so local builds run with the exact same GTK runtime as the packaged app:
         runtimeInputs = [ jdk maven pkgs.git pkgs.coreutils ];
         text = ''
           root=$(git rev-parse --show-toplevel)
-          case "$1" in
+          case "''${1:-}" in
             build) mvn --batch-mode -DskipTests -f "$root/pom.xml" package ;;
-            run)   JAVA_HOME="${jdk.home}" exec ${launcher} "$@" ;;
+            run)   shift; JAVA_HOME="${jdk.home}" exec ${launcher} "$@" ;;
+            *)     echo "usage: ${name}-dev build | run [ARGS...]" >&2; exit 2 ;;
           esac
         '';
       };
