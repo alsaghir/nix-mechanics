@@ -139,6 +139,23 @@ On a terminal, `nix derivation show` prints the JSON on several lines like
 above. When its output goes to a pipe or a file it prints one line; add
 `--pretty` to get the readable form there too.
 
+### A change travels downstream
+
+The hash includes the inputs, and their hashes include *their* inputs. So a
+change to a recipe gives a new path to everything built from it. Here only the
+text in `greeting` differs, one step before `app`:
+
+`examples/fixed-output/ripple.repl`:
+
+```console
+{{#include ../../examples/fixed-output/ripple.repl}}
+```
+
+This is why two versions of a library can sit side by side in the store, and
+why updating something near the bottom, such as the C library, rebuilds almost
+everything above it. Downloads are the
+[exception](#downloads-when-the-result-is-known-first).
+
 ## Step 2: build
 
 The checks on this site run without network, so the transcript above stops
@@ -162,6 +179,64 @@ Running `nix build` again does nothing, because that path already exists.
 > the problem is in your Nix code: see [Reading errors](../reading-errors.md). If
 > it works, your code is fine and the problem is in the build itself.
 
+## Downloads: when the result is known first
+
+A sandboxed build has no network, yet packages start from downloaded source
+code. The exception is a **fixed-output derivation**: you state the hash of the
+result in advance, Nix lets that one build use the network, and rejects any
+result that doesn't match. `fetchurl` and `fetchFromGitHub` make these.
+
+`examples/fixed-output/downloads.repl`:
+
+```console
+{{#include ../../examples/fixed-output/downloads.repl}}
+```
+
+- The recipes differ, because the URLs do. The output paths are the same: for
+  a fixed-output derivation the path comes from the name and the declared
+  hash, not from how the file is obtained.
+- So whatever uses the download keeps its path too. Moving to another mirror
+  rebuilds nothing.
+- The other side of this: a new URL with the old hash can silently give you
+  the old file. See [Defeating stale fetcher
+  hashes](../workflows/packaging-apps.md#defeating-stale-fetcher-hashes).
+- `lib.fakeHash` is a placeholder for a hash you don't know yet.
+
+To get the real hash, build with `lib.fakeHash` and copy the `got:` line. Run
+by hand, here with a fixed-output derivation that only writes `hi`:
+
+```console
+$ nix build --impure --expr 'with import <nixpkgs> { }; runCommand "data" { outputHash = lib.fakeHash; } "echo hi > $out"'
+error: hash mismatch in fixed-output derivation '/nix/store/…-data.drv':
+         specified: sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+            got:    sha256-mOpuTyFvL7S2n/+bOkSELDhobKaF8/VdxIxdP7EQe+Q=
+```
+
+This trusts whatever was downloaded that first time. If the project publishes
+a checksum, compare it.
+
+## Where the first compiler comes from
+
+Every package is built with a compiler from the store, and that compiler is a
+package too. The chain has to start with something that wasn't built by Nix.
+In Nixpkgs that is a fixed-output download:
+
+- On x86_64 Linux, a program of a few hundred bytes. It builds a slightly
+  better tool from source, which builds the next, up to a first GCC.
+- On most other Linux platforms, such as 64-bit ARM, an archive with a ready-made
+  compiler and basic tools.
+
+Nixpkgs then rebuilds the compiler and the C library in several stages, until
+nothing in the result refers to the starting tools. The end of that chain is
+**`stdenv`**, the environment [`mkDerivation`](mkderivation.md) uses. Your
+distribution's compiler is never involved, and you normally download `stdenv`
+from the binary cache instead of repeating all this.
+
+> [!NOTE]
+> Fixed inputs don't guarantee identical bytes: a build can still record the
+> time or depend on the order of parallel work. `nix build --rebuild` builds
+> an existing result again and fails if the new one differs.
+
 ## Cheat sheet
 
 ```plaintext
@@ -169,6 +244,8 @@ recipe (.drv) path    nix eval .#PKG.drvPath
 result path           nix eval .#PKG.outPath      (before building)
 show the recipe       nix derivation show .#PKG
 build it              nix build .#PKG             (link: ./result)
+build again, compare  nix build --rebuild .#PKG
+hash of a download    hash = lib.fakeHash;  build, copy the got: line
 ```
 
 ## Learn more
@@ -181,6 +258,12 @@ build it              nix build .#PKG             (link: ./result)
   contains.
 - [`nix derivation show`](%%nix-manual-derivation-show%%) and
   [`nix build`](%%nix-manual-build%%).
+- [Updating source hashes](%%nixpkgs-manual-source-hashes%%): other ways to get
+  a download's hash.
+- [The Linux `stdenv` bootstrap](%%nixpkgs-source-stdenv-linux%%): each stage,
+  explained in the source.
+- [The Purely Functional Software Deployment Model](%%nix-thesis%%): the PhD
+  thesis Nix comes from, with the reasoning behind the store.
 
 ## Next
 

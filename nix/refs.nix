@@ -65,6 +65,13 @@ in
   nix-manual-uninstall = "${nixManual}installation/uninstall.html";
   nix-manual-experimental-features = "${nixManual}development/experimental-features.html";
   nix-manual-language = "${nixManual}language/index.html";
+  nix-manual-syntax = "${nixManual}language/syntax.html";
+  nix-manual-operators = "${nixManual}language/operators.html";
+  nix-manual-string-interpolation = "${nixManual}language/string-interpolation.html";
+  nix-manual-string-context = "${nixManual}language/string-context.html";
+  nix-manual-type-path = "${nixManual}language/types.html#type-path";
+  nix-dev-language = "https://nix.dev/tutorials/nix-language";
+  nix-thesis = "https://edolstra.github.io/pubs/phd-thesis.pdf";
   nix-manual-evaluation = "${nixManual}language/evaluation.html";
   nix-manual-eval = "${nixManual}command-ref/new-cli/nix3-eval.html";
   nix-manual-repl = "${nixManual}command-ref/new-cli/nix3-repl.html";
@@ -148,6 +155,7 @@ in
   nixpkgs-manual-python-overrides = "${nixpkgsManual}#overriding-python-packages";
   nixpkgs-manual-packages-from-dir = "${nixpkgsManual}#function-library-lib.filesystem.packagesFromDirectoryRecursive";
   nixpkgs-manual-fetchfromgithub = "${nixpkgsManual}#fetchfromgithub";
+  nixpkgs-manual-source-hashes = "${nixpkgsManual}#sec-pkgs-fetchers-updating-source-hashes";
   nixpkgs-manual-substitute-in-place = "${nixpkgsManual}#fun-substituteInPlace";
   nixpkgs-manual-rust = "${nixpkgsManual}#compiling-rust-applications-with-cargo";
   nixpkgs-source-modules = "https://github.com/NixOS/nixpkgs/blob/master/lib/modules.nix";
@@ -156,6 +164,7 @@ in
   nixpkgs-source-make-derivation = "https://github.com/NixOS/nixpkgs/blob/master/pkgs/stdenv/generic/make-derivation.nix";
   nixpkgs-source-setup-sh = "https://github.com/NixOS/nixpkgs/blob/master/pkgs/stdenv/generic/setup.sh";
   nixpkgs-source-customisation = "https://github.com/NixOS/nixpkgs/blob/master/lib/customisation.nix";
+  nixpkgs-source-stdenv-linux = "https://github.com/NixOS/nixpkgs/blob/master/pkgs/stdenv/linux/default.nix";
 
   # home-manager
   hm-repo = "https://github.com/nix-community/home-manager";
@@ -172,6 +181,7 @@ in
   hm-manual-activation = "${hmManual}internals/activation.html";
 
   # Tools
+  noogle = "https://noogle.dev";
   direnv = "https://direnv.net/";
   direnv-hook = "https://direnv.net/docs/hook.html";
   nix-direnv = "https://github.com/nix-community/nix-direnv";

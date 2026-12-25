@@ -1,0 +1,18 @@
+$ nix repl --file <nixpkgs>
+nix-repl> one = fetchurl { url = "https://one.example/data.txt"; hash = lib.fakeHash; }
+
+nix-repl> two = fetchurl { url = "https://two.example/data.txt"; hash = lib.fakeHash; }
+
+nix-repl> one.drvPath == two.drvPath
+false
+
+nix-repl> one.outPath == two.outPath
+true
+
+nix-repl> user = source: runCommand "user" { } "cp ${source} $out"
+
+nix-repl> (user one).outPath == (user two).outPath
+true
+
+nix-repl> lib.fakeHash
+"sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="

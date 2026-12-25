@@ -1,0 +1,8 @@
+$ nix repl --file <nixpkgs>
+nix-repl> app = text: runCommand "app" { } "cp ${writeText "greeting" text} $out"
+
+nix-repl> (app "hi").outPath
+"/nix/store/5m88g35xd3hjfwwxk8gqki0lrb5dmb1r-app"
+
+nix-repl> (app "hello").outPath
+"/nix/store/9nmsyg897r7wvkk4ji6vfkqjjicaqrl2-app"
