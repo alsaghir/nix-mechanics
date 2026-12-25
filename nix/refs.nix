@@ -5,7 +5,7 @@
 # ([text](%%key%%)). Resolved at build time by nix/refs-preprocessor.nix; an
 # unknown key fails the build.
 #
-# Last verified: 2026-11-15.
+# Last verified: 2026-12-24.
 let
   repo = "https://github.com/alsaghir/nix-mechanics";
   nixosManual = "https://nixos.org/manual/nixos/stable/";
@@ -51,10 +51,14 @@ in
   nixos-manual-writing-tests = "${nixosManual}#sec-writing-nixos-tests";
   nixos-manual-test-machine-objects = "${nixosManual}#ssec-machine-objects";
   nixos-manual-tests-interactive = "${nixosManual}#sec-running-nixos-tests-interactively";
-  nixos-rebuild-manpage = "https://github.com/NixOS/nixpkgs/blob/master/pkgs/by-name/ni/nixos-rebuild-ng/nixos-rebuild.8.scd";
-  nixos-rebuild-source = "https://github.com/NixOS/nixpkgs/tree/master/pkgs/by-name/ni/nixos-rebuild-ng/src/nixos_rebuild";
+  nixos-rebuild-manpage = "https://github.com/NixOS/nixpkgs/blob/master/pkgs/by-name/ni/nixos-rebuild/nixos-rebuild.8.scd";
+  nixos-rebuild-source = "https://github.com/NixOS/nixpkgs/tree/master/pkgs/by-name/ni/nixos-rebuild/src/nixos_rebuild";
   nh = "https://github.com/nix-community/nh";
   nixos-wsl = "https://github.com/nix-community/NixOS-WSL";
+
+  # WSL
+  wsl-systemd = "https://learn.microsoft.com/en-us/windows/wsl/systemd";
+  wsl-file-performance = "https://learn.microsoft.com/en-us/windows/wsl/filesystems#file-storage-and-performance-across-file-systems";
 
   # Nix
   nix-manual = nixManual;
@@ -69,6 +73,7 @@ in
   nix-manual-laziness = "${nixManual}language/evaluation.html#laziness";
   nix-manual-infinite-recursion = "${nixManual}language/evaluation.html#infinite-recursion";
   nix-manual-keep-failed = "${nixManual}command-ref/conf-file.html#conf-keep-failed";
+  nix-manual-trusted-users = "${nixManual}command-ref/conf-file.html#conf-trusted-users";
   nix-manual-system-features = "${nixManual}command-ref/conf-file.html#conf-system-features";
   nix-manual-builtins = "${nixManual}language/builtins.html";
   nix-manual-equality = "${nixManual}language/operators.html#equality";
@@ -88,7 +93,7 @@ in
   nix-manual-run = "${nixManual}command-ref/new-cli/nix3-run.html";
   nix-manual-build = "${nixManual}command-ref/new-cli/nix3-build.html";
   nix-manual-derivations = "${nixManual}language/derivations.html";
-  nix-manual-builder-execution = "${nixManual}store/building.html#builder-execution";
+  nix-manual-builder-environment = "${nixManual}store/building.html#environment-of-the-builder-process";
   nix-manual-store-derivation = "${nixManual}store/derivation/index.html";
   nix-manual-derivation-show = "${nixManual}command-ref/new-cli/nix3-derivation-show.html";
   nix-manual-log = "${nixManual}command-ref/new-cli/nix3-log.html";
@@ -100,7 +105,7 @@ in
   nix-manual-store-diff-closures = "${nixManual}command-ref/new-cli/nix3-store-diff-closures.html";
   nix-manual-profile-diff-closures = "${nixManual}command-ref/new-cli/nix3-profile-diff-closures.html";
   nix-manual-develop = "${nixManual}command-ref/new-cli/nix3-develop.html";
-  nix-manual-shell = "${nixManual}command-ref/new-cli/nix3-shell.html";
+  nix-manual-shell = "${nixManual}command-ref/new-cli/nix3-env-shell.html";
   nix-manual-nix-shell = "${nixManual}command-ref/nix-shell.html";
   nix-manual-copy = "${nixManual}command-ref/new-cli/nix3-copy.html";
   nix-manual-profile-add = "${nixManual}command-ref/new-cli/nix3-profile-add.html";
@@ -162,6 +167,7 @@ in
   hm-manual-state-version = "${hmManual}usage/upgrading.html#sec-upgrade-release-state-version";
   hm-options = "${hmManual}options.html";
   hm-manual-writing-modules = "${hmManual}writing-modules.html";
+  hm-manual-gpu = "${hmManual}usage/gpu-non-nixos.html";
   hm-manual-dag = "${hmManual}writing-modules/types.html#sec-option-types-dag";
   hm-manual-activation = "${hmManual}internals/activation.html";
 

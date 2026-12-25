@@ -89,9 +89,9 @@ working directory: /build
 - `PWD`, `OLDPWD` and `SHLVL` come from bash itself.
 
 The list is documented in the Nix manual:
-[Builder execution](%%nix-manual-builder-execution%%). `mkDerivation`
-starts from the same environment and then fills `PATH` from its inputs
-([Packages with mkDerivation](mkderivation.md)).
+[Environment of the builder process](%%nix-manual-builder-environment%%).
+`mkDerivation` starts from the same environment and then fills `PATH` from its
+inputs ([Packages with mkDerivation](mkderivation.md)).
 
 ### Where `derivation` comes from
 
@@ -175,8 +175,8 @@ build it              nix build .#PKG             (link: ./result)
 
 - [Derivations](%%nix-manual-derivations%%): every attribute `derivation`
   accepts.
-- [Builder execution](%%nix-manual-builder-execution%%): the environment the
-  builder starts with.
+- [Environment of the builder process](%%nix-manual-builder-environment%%):
+  the variables and files the builder starts with.
 - [Store derivation](%%nix-manual-store-derivation%%): what the `.drv` file
   contains.
 - [`nix derivation show`](%%nix-manual-derivation-show%%) and
