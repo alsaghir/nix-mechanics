@@ -22,12 +22,16 @@ jobs:
       - name: Build site
         run: nix build .#packages.x86_64-linux.default
 
+      # The manuals are huge single pages (the NixOS options: 28 MB) and timed out
+      # on GitHub's runners with lychee's defaults of 20 s and 10 requests per host.
       - name: Check external links with lychee
         run: |
           root=$(realpath ./result)
           nix develop -c lychee \
             --include-fragments \
             --no-progress \
+            --host-concurrency 2 \
+            --timeout 120 \
             --max-retries 3 \
             --retry-wait-time 5 \
             --exclude-path "/fonts/.*LICENSE" \
